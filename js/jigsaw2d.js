@@ -1,189 +1,667 @@
 import { sound, PAINTINGS } from './sound.js';
 
+// Real tabletop puzzle sizes all the way up to 500 pieces!
+const SIZES = [
+  { label: '24 pcs',  cols: 6,  rows: 4 },
+  { label: '48 pcs',  cols: 8,  rows: 6 },
+  { label: '100 pcs', cols: 10, rows: 10 },
+  { label: '200 pcs', cols: 20, rows: 10 },
+  { label: '300 pcs', cols: 20, rows: 15 },
+  { label: '500 pcs', cols: 25, rows: 20 }
+];
+
+const SHAPES = [
+  { id: 'classic', label: '🧩 Classic Jigsaw' },
+  { id: 'odd',     label: '✨ Whimsical Odd' },
+  { id: 'diamond', label: '💎 Chevron Cut' },
+  { id: 'square',  label: '⬜ Square Tiles' }
+];
+
+function seededRand(seed) {
+  let s = seed >>> 0;
+  return () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
+
+// Trace one edge from (x0,y0) to (x1,y1) with tab sign (-1, 0, +1) and chosen cut style
+function traceEdge(ctx, x0, y0, x1, y1, sign, style, variant) {
+  if (sign === 0 || style === 'square') {
+    ctx.lineTo(x1, y1);
+    return;
+  }
+  const dx = x1 - x0;
+  const dy = y1 - y0;
+  const len = Math.hypot(dx, dy);
+  const ux = dx / len, uy = dy / len;
+  // Normal pointing outward/left of direction
+  const nx = -uy * sign, ny = ux * sign;
+  const pt = (t, n) => [x0 + dx * t + nx * len * n, y0 + dy * t + ny * len * n];
+
+  if (style === 'classic') {
+    // Authentic Ravensburger-style curved interlocking tab
+    const off = (variant - 0.5) * 0.06;
+    const neck = 0.09;
+    const head = 0.24;
+    const p1 = pt(0.36 + off, 0.0);
+    const c1 = pt(0.41 + off, -0.05);
+    const c2 = pt(0.32 + off, head * 0.85);
+    const p2 = pt(0.50 + off, head);
+    const c3 = pt(0.68 + off, head * 0.85);
+    const c4 = pt(0.59 + off, -0.05);
+    const p3 = pt(0.64 + off, 0.0);
+    ctx.lineTo(p1[0], p1[1]);
+    ctx.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], p2[0], p2[1]);
+    ctx.bezierCurveTo(c3[0], c3[1], c4[0], c4[1], p3[0], p3[1]);
+    ctx.lineTo(x1, y1);
+  } else if (style === 'odd') {
+    // Whimsical irregular odd-cut: curved S-wave + offset tulip/leaf or double-lobe tab
+    const wave = (variant - 0.5) * 0.14;
+    const mid = 0.44 + (variant - 0.5) * 0.16;
+    if (variant > 0.5) {
+      // Tulipped / heart-like eccentric tab
+      const a = pt(mid - 0.16, wave * 0.4);
+      const b = pt(mid - 0.06, 0.25);
+      const c = pt(mid + 0.02, 0.17);
+      const d = pt(mid + 0.10, 0.26);
+      const e = pt(mid + 0.18, -wave * 0.35);
+      ctx.quadraticCurveTo(...pt(0.18, wave * 0.6), a[0], a[1]);
+      ctx.quadraticCurveTo(...pt(mid - 0.18, 0.22), b[0], b[1]);
+      ctx.quadraticCurveTo(c[0], c[1], d[0], d[1]);
+      ctx.quadraticCurveTo(...pt(mid + 0.20, 0.20), e[0], e[1]);
+      ctx.quadraticCurveTo(...pt(0.84, -wave * 0.5), x1, y1);
+    } else {
+      // Sweeping S-curve with pointed star-petal interlock
+      const p1 = pt(0.28, -0.06);
+      const p2 = pt(0.45, 0.24);
+      const p3 = pt(0.55, 0.24);
+      const p4 = pt(0.72, -0.06);
+      ctx.quadraticCurveTo(...pt(0.14, 0.07), p1[0], p1[1]);
+      ctx.lineTo(p2[0], p2[1]);
+      ctx.quadraticCurveTo(...pt(0.50, 0.31), p3[0], p3[1]);
+      ctx.lineTo(p4[0], p4[1]);
+      ctx.quadraticCurveTo(...pt(0.86, 0.07), x1, y1);
+    }
+  } else if (style === 'diamond') {
+    // Stained-glass chevron / hexagonal interlocking tongue
+    const p1 = pt(0.34, 0.0);
+    const p2 = pt(0.42, 0.21);
+    const p3 = pt(0.58, 0.21);
+    const p4 = pt(0.66, 0.0);
+    ctx.lineTo(p1[0], p1[1]);
+    ctx.lineTo(p2[0], p2[1]);
+    ctx.lineTo(p3[0], p3[1]);
+    ctx.lineTo(p4[0], p4[1]);
+    ctx.lineTo(x1, y1);
+  }
+}
+
+function buildPiecePath(ctx, x, y, w, h, edges, style) {
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  // Top: left -> right
+  traceEdge(ctx, x, y, x + w, y, edges.top.s, style, edges.top.v);
+  // Right: top -> bottom
+  traceEdge(ctx, x + w, y, x + w, y + h, edges.right.s, style, edges.right.v);
+  // Bottom: right -> left
+  traceEdge(ctx, x + w, y + h, x, y + h, edges.bottom.s, style, edges.bottom.v);
+  // Left: bottom -> top
+  traceEdge(ctx, x, y + h, x, y, edges.left.s, style, edges.left.v);
+  ctx.closePath();
+}
+
 export function mountJigsaw2D(container, { openPeek }) {
-  let picIdx = 0;
-  let size = 3; // 3x3, 4x4, 5x5
-  let order = [];
-  let selected = null;
-  let hintPair = [];
-  let moves = 0;
+  let paintingIdx = 0;
+  let sizeIdx = 0; // default 24 pcs; she can expand up to 500 pcs anytime!
+  let shapeId = 'classic';
   let showGhost = true;
+  let edgesOnly = false;
+  let imgObj = null;
+  let pieces = [];
+  let selectedId = null;
+  let hintId = null;
+  let trayPage = 0;
+  const TRAY_PER_PAGE = 12;
 
-  function shuffleTiles() {
-    const n = size * size;
-    order = Array.from({ length: n }, (_, i) => i);
-    for (let i = n - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [order[i], order[j]] = [order[j], order[i]];
-    }
-    if (order.every((v, i) => v === i)) {
-      [order[0], order[1]] = [order[1], order[0]];
-    }
-    selected = null;
-    hintPair = [];
-    moves = 0;
-  }
+  // Pan & Zoom state for the tabletop canvas (up to 6x magnification for 500-piece low-vision play!)
+  let zoom = 1;
+  let panX = 0;
+  let panY = 0;
 
-  function isSolved() {
-    return order.every((v, i) => v === i);
-  }
+  const BOARD_PX = 1000; // crisp internal resolution
 
-  function countCorrect() {
-    return order.filter((v, i) => v === i).length;
-  }
+  container.innerHTML = `
+    <div class="game-panel">
+      <div class="game-header">
+        <h2 class="game-title">Jigsaw Puzzles</h2>
+        <button id="jgPeek" class="big-btn gold" style="flex:0 0 auto;min-height:44px;padding:6px 14px;">🖼️ Peek</button>
+      </div>
+      <p class="game-tip">Tap a piece in the tray below, then tap its spot on the board. Use <strong>🔍+</strong> to zoom right in for 100–500 piece puzzles!</p>
 
-  function render() {
-    const pic = PAINTINGS[picIdx];
-    const solved = isSolved();
-    const total = size * size;
+      <div id="jgPaintings" class="thumb-strip"></div>
+      <div id="jgSizes" class="chip-row"></div>
+      <div id="jgShapes" class="chip-row"></div>
 
-    container.innerHTML = `
-      <div class="game-panel">
-        <div class="game-header">
-          <h2 class="game-title">Jigsaw Puzzles</h2>
-          <button id="jgPeek" class="big-btn secondary" style="flex:0 0 auto;min-height:44px;padding:6px 12px;">👁️ Peek</button>
-        </div>
-        <p class="game-tip">Tap one piece, then tap another piece to swap them into place!</p>
+      <div id="jgStatus" class="status-bar"></div>
+      <div id="jgWin" class="win-banner hidden">
+        <h3>🎉 Masterpiece Complete!</h3>
+        <p>Every piece locked right into place. Pick another painting or try a larger piece count!</p>
+      </div>
 
-        <div class="pic-strip">
-          ${PAINTINGS.map((p, i) => `
-            <button class="pic-thumb-btn ${i === picIdx ? 'selected' : ''}" data-pic="${i}">
-              <img src="${p.src}" alt="${p.name}">
-              <span>${p.name}</span>
-            </button>
-          `).join('')}
-        </div>
+      <div class="btn-row" style="margin-bottom:8px;">
+        <button id="jgZoomIn" class="big-btn secondary" style="min-height:44px;">🔍+ Zoom In</button>
+        <button id="jgZoomOut" class="big-btn secondary" style="min-height:44px;">🔍− Out</button>
+        <button id="jgFit" class="big-btn secondary" style="min-height:44px;">⟲ Fit Board</button>
+        <button id="jgEdges" class="big-btn secondary" style="min-height:44px;">🔲 Edges Only</button>
+      </div>
 
-        <div class="btn-row">
-          <button class="big-btn ${size === 3 ? 'active' : 'secondary'}" data-sz="3">Easy (9)</button>
-          <button class="big-btn ${size === 4 ? 'active' : 'secondary'}" data-sz="4">Medium (16)</button>
-          <button class="big-btn ${size === 5 ? 'active' : 'secondary'}" data-sz="5">Cozy (25)</button>
-        </div>
+      <div id="jgStage" class="jigsaw-stage">
+        <canvas id="jgCanvas" width="${BOARD_PX}" height="${BOARD_PX}"></canvas>
+      </div>
 
-        <div class="status-bar">
-          <span>${pic.title}</span>
-          <span>Placed: ${countCorrect()} / ${total}</span>
-        </div>
-
-        ${solved ? `
-          <div class="win-banner">
-            <h3>Wonderful Job!</h3>
-            <p>You completed <strong>${pic.title}</strong> in ${moves} swaps!</p>
-            <button id="jgNext" class="big-btn gold">Next Painting ▶</button>
-          </div>
-        ` : ''}
-
-        <div class="jigsaw-board-wrap">
-          ${showGhost && !solved ? `<img class="jigsaw-ghost" src="${pic.src}" alt="">` : ''}
-          <div class="jigsaw-grid" style="grid-template-columns:repeat(${size},1fr);grid-template-rows:repeat(${size},1fr);${solved ? 'gap:0;padding:0;' : ''}">
-            ${order.map((pieceId, slotIdx) => {
-              const r = Math.floor(pieceId / size);
-              const c = pieceId % size;
-              const bgX = size === 1 ? 0 : (c / (size - 1)) * 100;
-              const bgY = size === 1 ? 0 : (r / (size - 1)) * 100;
-              const cls = [
-                'jigsaw-tile',
-                selected === slotIdx ? 'selected' : '',
-                !solved && pieceId === slotIdx ? 'correct' : '',
-                hintPair.includes(slotIdx) ? 'hint-glow' : ''
-              ].filter(Boolean).join(' ');
-              return `<div class="${cls}" data-slot="${slotIdx}" style="background-image:url('${pic.src}');background-size:${size * 100}% ${size * 100}%;background-position:${bgX}% ${bgY}%;${solved ? 'border:none;border-radius:0;' : ''}"></div>`;
-            }).join('')}
-          </div>
-        </div>
-
-        <div class="btn-row">
-          <button id="jgHint" class="big-btn gold">💡 Hint</button>
-          <button id="jgGhost" class="big-btn secondary">${showGhost ? 'Hide Guide' : 'Show Guide'}</button>
-          <button id="jgShuffle" class="big-btn secondary">🔀 New Mix</button>
+      <div class="tray-header">
+        <strong id="jgTrayLabel">Piece Tray</strong>
+        <div class="tray-pager">
+          <button id="jgPrevPage" class="chip">◀ Prev</button>
+          <span id="jgPageInfo" style="font-weight:700;padding:0 6px;">1/1</span>
+          <button id="jgNextPage" class="chip">Next ▶</button>
         </div>
       </div>
-    `;
+      <div id="jgTray" class="piece-tray"></div>
 
-    container.querySelectorAll('[data-pic]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        picIdx = Number(btn.dataset.pic);
-        sound.tap();
-        shuffleTiles();
-        render();
-      });
-    });
+      <div class="btn-row" style="margin-top:10px;">
+        <button id="jgHint" class="big-btn primary">💡 Smart Hint</button>
+        <button id="jgGhost" class="big-btn secondary">Guide: ON</button>
+        <button id="jgReset" class="big-btn secondary">New Shuffle</button>
+      </div>
+    </div>
+  `;
 
-    container.querySelectorAll('[data-sz]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        size = Number(btn.dataset.sz);
-        sound.tap();
-        shuffleTiles();
-        render();
-      });
-    });
+  const paintingsEl = container.querySelector('#jgPaintings');
+  const sizesEl = container.querySelector('#jgSizes');
+  const shapesEl = container.querySelector('#jgShapes');
+  const statusEl = container.querySelector('#jgStatus');
+  const winEl = container.querySelector('#jgWin');
+  const stageEl = container.querySelector('#jgStage');
+  const canvas = container.querySelector('#jgCanvas');
+  const ctx = canvas.getContext('2d');
+  const trayEl = container.querySelector('#jgTray');
+  const trayLabel = container.querySelector('#jgTrayLabel');
+  const pageInfo = container.querySelector('#jgPageInfo');
+  const ghostBtn = container.querySelector('#jgGhost');
+  const edgesBtn = container.querySelector('#jgEdges');
 
-    container.querySelector('#jgPeek').addEventListener('click', () => {
-      sound.tap();
-      openPeek(pic.src);
-    });
+  function saveKey() {
+    const p = PAINTINGS[paintingIdx];
+    const sz = SIZES[sizeIdx];
+    return `sp_jigsaw_v2_${p.id}_${sz.cols}x${sz.rows}_${shapeId}`;
+  }
 
-    container.querySelector('#jgGhost').addEventListener('click', () => {
-      showGhost = !showGhost;
-      sound.tap();
-      render();
-    });
+  function saveProgress() {
+    try {
+      const placedIds = pieces.filter((p) => p.placed).map((p) => p.id);
+      localStorage.setItem(saveKey(), JSON.stringify(placedIds));
+    } catch {}
+  }
 
-    container.querySelector('#jgShuffle').addEventListener('click', () => {
-      sound.tap();
-      shuffleTiles();
-      render();
-    });
-
-    container.querySelector('#jgHint').addEventListener('click', () => {
-      if (isSolved()) return;
-      const wrongSlot = order.findIndex((pieceId, slot) => pieceId !== slot);
-      if (wrongSlot >= 0) {
-        const homeOfCorrect = order.indexOf(wrongSlot);
-        hintPair = [wrongSlot, homeOfCorrect];
-        sound.tap();
-        render();
-      }
-    });
-
-    const nextBtn = container.querySelector('#jgNext');
-    if (nextBtn) {
-      nextBtn.addEventListener('click', () => {
-        picIdx = (picIdx + 1) % PAINTINGS.length;
-        sound.tap();
-        shuffleTiles();
-        render();
-      });
+  function loadProgress() {
+    try {
+      const raw = localStorage.getItem(saveKey());
+      return raw ? new Set(JSON.parse(raw)) : new Set();
+    } catch {
+      return new Set();
     }
+  }
 
-    container.querySelectorAll('.jigsaw-tile').forEach((tile) => {
-      tile.addEventListener('click', () => {
-        if (isSolved()) return;
-        const idx = Number(tile.dataset.slot);
-        hintPair = [];
-        if (selected === null) {
-          selected = idx;
-          sound.tap();
-          render();
-        } else if (selected === idx) {
-          selected = null;
-          sound.tap();
-          render();
-        } else {
-          [order[selected], order[idx]] = [order[idx], order[selected]];
-          moves++;
-          const snapped = order[selected] === selected || order[idx] === idx;
-          selected = null;
-          if (isSolved()) sound.win();
-          else if (snapped) sound.match();
-          else sound.tap();
-          render();
-        }
+  function renderPickers() {
+    paintingsEl.innerHTML = '';
+    PAINTINGS.forEach((p, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'thumb-btn' + (idx === paintingIdx ? ' active' : '');
+      btn.innerHTML = `<img src="${p.src}" alt="${p.title}" loading="lazy"><span>${p.name}</span>`;
+      btn.addEventListener('click', () => {
+        sound.tap();
+        paintingIdx = idx;
+        renderPickers();
+        loadImageAndBuild();
       });
+      paintingsEl.appendChild(btn);
+    });
+
+    sizesEl.innerHTML = '';
+    SIZES.forEach((s, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'chip' + (idx === sizeIdx ? ' active' : '');
+      btn.textContent = s.label;
+      btn.addEventListener('click', () => {
+        sound.tap();
+        sizeIdx = idx;
+        renderPickers();
+        buildPuzzle();
+      });
+      sizesEl.appendChild(btn);
+    });
+
+    shapesEl.innerHTML = '';
+    SHAPES.forEach((sh) => {
+      const btn = document.createElement('button');
+      btn.className = 'chip' + (sh.id === shapeId ? ' active' : '');
+      btn.textContent = sh.label;
+      btn.addEventListener('click', () => {
+        sound.tap();
+        shapeId = sh.id;
+        renderPickers();
+        buildPuzzle();
+      });
+      shapesEl.appendChild(btn);
     });
   }
 
-  shuffleTiles();
-  render();
+  function buildPuzzle(forceReset = false) {
+    const { cols, rows } = SIZES[sizeIdx];
+    const rand = seededRand(cols * 997 + rows * 313 + paintingIdx * 71 + shapeId.length * 19);
+    const saved = forceReset ? new Set() : loadProgress();
+    if (forceReset) {
+      try { localStorage.removeItem(saveKey()); } catch {}
+    }
+
+    // Build shared interlocking edge grids so neighboring pieces fit together with 100% precision!
+    const hEdges = Array.from({ length: rows + 1 }, (_, r) =>
+      Array.from({ length: cols }, () => ({
+        s: (r === 0 || r === rows) ? 0 : (rand() < 0.5 ? 1 : -1),
+        v: rand()
+      }))
+    );
+    const vEdges = Array.from({ length: rows }, () =>
+      Array.from({ length: cols + 1 }, (_, c) => ({
+        s: (c === 0 || c === cols) ? 0 : (rand() < 0.5 ? 1 : -1),
+        v: rand()
+      }))
+    );
+
+    pieces = [];
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const id = r * cols + c;
+        const isEdge = r === 0 || r === rows - 1 || c === 0 || c === cols - 1;
+        pieces.push({
+          id, r, c, isEdge,
+          placed: saved.has(id),
+          edges: {
+            top:    { s: hEdges[r][c].s,       v: hEdges[r][c].v },
+            right:  { s: vEdges[r][c + 1].s,   v: vEdges[r][c + 1].v },
+            bottom: { s: -hEdges[r + 1][c].s,  v: 1 - hEdges[r + 1][c].v },
+            left:   { s: -vEdges[r][c].s,      v: 1 - vEdges[r][c].v }
+          }
+        });
+      }
+    }
+
+    // Deterministic shuffle order for unplaced tray pieces
+    const orderRand = seededRand(Date.now() & 0xffff);
+    pieces.forEach((p) => { p.trayOrder = orderRand(); });
+
+    selectedId = null;
+    hintId = null;
+    trayPage = 0;
+    zoom = 1;
+    panX = 0;
+    panY = 0;
+    winEl.classList.add('hidden');
+    updateBoard();
+    renderTray();
+  }
+
+  function loadImageAndBuild() {
+    const p = PAINTINGS[paintingIdx];
+    const im = new Image();
+    im.onload = () => {
+      imgObj = im;
+      buildPuzzle();
+    };
+    im.src = p.src;
+  }
+
+  function clampPan() {
+    const maxPan = (zoom - 1) * BOARD_PX * 0.52;
+    panX = Math.max(-maxPan, Math.min(maxPan, panX));
+    panY = Math.max(-maxPan, Math.min(maxPan, panY));
+  }
+
+  function updateBoard() {
+    if (!imgObj) return;
+    const { cols, rows } = SIZES[sizeIdx];
+    const cellW = BOARD_PX / cols;
+    const cellH = BOARD_PX / rows;
+
+    ctx.save();
+    ctx.clearRect(0, 0, BOARD_PX, BOARD_PX);
+    ctx.fillStyle = '#efe5d2';
+    ctx.fillRect(0, 0, BOARD_PX, BOARD_PX);
+
+    // Apply zoom & pan around center
+    ctx.translate(BOARD_PX / 2 + panX, BOARD_PX / 2 + panY);
+    ctx.scale(zoom, zoom);
+    ctx.translate(-BOARD_PX / 2, -BOARD_PX / 2);
+
+    // Soft ghost picture guide
+    if (showGhost) {
+      ctx.save();
+      ctx.globalAlpha = 0.24;
+      ctx.drawImage(imgObj, 0, 0, BOARD_PX, BOARD_PX);
+      ctx.restore();
+    }
+
+    // Draw subtle interlocking cut outlines for empty slots
+    ctx.strokeStyle = 'rgba(72, 54, 34, 0.28)';
+    ctx.lineWidth = Math.max(0.8, 1.8 / zoom);
+    for (const p of pieces) {
+      if (p.placed) continue;
+      buildPiecePath(ctx, p.c * cellW, p.r * cellH, cellW, cellH, p.edges, shapeId);
+      ctx.stroke();
+    }
+
+    // Draw all placed interlocking pieces crisp and seamless!
+    for (const p of pieces) {
+      if (!p.placed) continue;
+      ctx.save();
+      buildPiecePath(ctx, p.c * cellW, p.r * cellH, cellW, cellH, p.edges, shapeId);
+      ctx.clip();
+      ctx.drawImage(imgObj, 0, 0, BOARD_PX, BOARD_PX);
+      ctx.restore();
+      ctx.save();
+      buildPiecePath(ctx, p.c * cellW, p.r * cellH, cellW, cellH, p.edges, shapeId);
+      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      ctx.lineWidth = Math.max(0.5, 1.1 / zoom);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Highlight hinted slot in bright warm gold!
+    if (hintId !== null) {
+      const hp = pieces[hintId];
+      if (hp && !hp.placed) {
+        ctx.save();
+        buildPiecePath(ctx, hp.c * cellW, hp.r * cellH, cellW, cellH, hp.edges, shapeId);
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.42)';
+        ctx.fill();
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = Math.max(2.5, 5 / zoom);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    ctx.restore();
+
+    const placedCount = pieces.filter((p) => p.placed).length;
+    const total = pieces.length;
+    statusEl.innerHTML = `<span>${PAINTINGS[paintingIdx].title} • ${zoom.toFixed(1)}× Zoom</span><span>${placedCount} / ${total} placed</span>`;
+    if (placedCount === total && total > 0) {
+      winEl.classList.remove('hidden');
+    }
+  }
+
+  function drawSinglePieceThumbnail(thumbCanvas, p) {
+    if (!imgObj) return;
+    const { cols, rows } = SIZES[sizeIdx];
+    const tctx = thumbCanvas.getContext('2d');
+    const S = thumbCanvas.width;
+    tctx.clearRect(0, 0, S, S);
+
+    const pad = S * 0.22;
+    const w = S - pad * 2;
+    const h = w * (rows / cols) > (S - pad * 2) ? (S - pad * 2) : w * (cols / rows);
+    const pw = Math.min(S - pad * 2, (S - pad * 2) * (rows >= cols ? 1 : cols / rows));
+    const ph = pw * (cols / rows); // keep aspect ratio matching board cell!
+    const drawW = S * 0.56;
+    const drawH = drawW * (cols / rows);
+    const cellAspect = (BOARD_PX / cols) / (BOARD_PX / rows);
+    let bw = S * 0.56, bh = bw / cellAspect;
+    if (bh > S * 0.58) { bh = S * 0.58; bw = bh * cellAspect; }
+    const ox = (S - bw) / 2;
+    const oy = (S - bh) / 2;
+
+    tctx.save();
+    tctx.shadowColor = 'rgba(0,0,0,0.22)';
+    tctx.shadowBlur = 5;
+    tctx.shadowOffsetY = 2;
+    buildPiecePath(tctx, ox, oy, bw, bh, p.edges, shapeId);
+    tctx.fillStyle = '#d9ccb8';
+    tctx.fill();
+    tctx.restore();
+
+    tctx.save();
+    buildPiecePath(tctx, ox, oy, bw, bh, p.edges, shapeId);
+    tctx.clip();
+    // Map full painting so (p.c, p.r) lands cleanly inside (ox, oy, bw, bh)
+    const fullW = bw * cols;
+    const fullH = bh * rows;
+    tctx.drawImage(imgObj, ox - p.c * bw, oy - p.r * bh, fullW, fullH);
+    tctx.restore();
+
+    tctx.save();
+    buildPiecePath(tctx, ox, oy, bw, bh, p.edges, shapeId);
+    tctx.strokeStyle = (p.id === selectedId) ? '#c97b2b' : '#4a3d2d';
+    tctx.lineWidth = (p.id === selectedId) ? 3.5 : 1.8;
+    tctx.stroke();
+    tctx.restore();
+  }
+
+  function getTrayList() {
+    let list = pieces.filter((p) => !p.placed);
+    if (edgesOnly) list = list.filter((p) => p.isEdge);
+    list.sort((a, b) => a.trayOrder - b.trayOrder);
+    return list;
+  }
+
+  function renderTray() {
+    const list = getTrayList();
+    const totalPages = Math.max(1, Math.ceil(list.length / TRAY_PER_PAGE));
+    if (trayPage >= totalPages) trayPage = totalPages - 1;
+    if (trayPage < 0) trayPage = 0;
+
+    trayLabel.textContent = edgesOnly
+      ? `Edge Pieces (${list.length} left)`
+      : `Piece Tray (${list.length} left)`;
+    pageInfo.textContent = `${trayPage + 1} / ${totalPages}`;
+
+    trayEl.innerHTML = '';
+    const slice = list.slice(trayPage * TRAY_PER_PAGE, (trayPage + 1) * TRAY_PER_PAGE);
+    if (slice.length === 0) {
+      trayEl.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:14px;color:#4b5550;">${edgesOnly ? 'All edge pieces placed! Turn off Edges Only to place the interior.' : 'All pieces placed!'}</div>`;
+      return;
+    }
+
+    slice.forEach((p) => {
+      const btn = document.createElement('button');
+      btn.className = 'tray-piece' + (p.id === selectedId ? ' selected' : '') + (p.id === hintId ? ' hinted' : '');
+      const cv = document.createElement('canvas');
+      cv.width = 110;
+      cv.height = 110;
+      btn.appendChild(cv);
+      drawSinglePieceThumbnail(cv, p);
+      btn.addEventListener('click', () => {
+        sound.tap();
+        selectedId = (selectedId === p.id) ? null : p.id;
+        renderTray();
+      });
+      trayEl.appendChild(btn);
+    });
+  }
+
+  // Board pointer interaction: 1-finger drag to pan when zoomed, tap to place selected piece, 2-finger pinch to zoom!
+  let pointers = new Map();
+  let dragStart = null;
+  let moved = false;
+  let pinchStartDist = 0;
+  let pinchStartZoom = 1;
+
+  function clientToBoard(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const cx = ((clientX - rect.left) / rect.width) * BOARD_PX;
+    const cy = ((clientY - rect.top) / rect.height) * BOARD_PX;
+    const bx = (cx - BOARD_PX / 2 - panX) / zoom + BOARD_PX / 2;
+    const by = (cy - BOARD_PX / 2 - panY) / zoom + BOARD_PX / 2;
+    return [bx, by];
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 1) {
+      dragStart = { x: e.clientX, y: e.clientY, panX, panY };
+      moved = false;
+    } else if (pointers.size === 2) {
+      const pts = [...pointers.values()];
+      pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      pinchStartZoom = zoom;
+      moved = true;
+    }
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 2 && pinchStartDist > 10) {
+      const pts = [...pointers.values()];
+      const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      zoom = Math.max(1, Math.min(6, pinchStartZoom * (d / pinchStartDist)));
+      clampPan();
+      updateBoard();
+    } else if (pointers.size === 1 && dragStart) {
+      const dx = e.clientX - dragStart.x;
+      const dy = e.clientY - dragStart.y;
+      if (Math.hypot(dx, dy) > 8) moved = true;
+      if (moved && zoom > 1) {
+        const rect = canvas.getBoundingClientRect();
+        panX = dragStart.panX + (dx / rect.width) * BOARD_PX;
+        panY = dragStart.panY + (dy / rect.height) * BOARD_PX;
+        clampPan();
+        updateBoard();
+      }
+    }
+  });
+
+  canvas.addEventListener('pointerup', (e) => {
+    pointers.delete(e.pointerId);
+    if (!moved && selectedId !== null && pointers.size === 0) {
+      const [bx, by] = clientToBoard(e.clientX, e.clientY);
+      const { cols, rows } = SIZES[sizeIdx];
+      const cellW = BOARD_PX / cols;
+      const cellH = BOARD_PX / rows;
+      const target = pieces[selectedId];
+      if (target && !target.placed) {
+        const tx = (target.c + 0.5) * cellW;
+        const ty = (target.r + 0.5) * cellH;
+        // Generous magnetic snap tolerance (scales with cell size and zoom)
+        const tol = Math.max(cellW, cellH) * 0.95;
+        if (Math.hypot(bx - tx, by - ty) <= tol) {
+          target.placed = true;
+          selectedId = null;
+          hintId = null;
+          saveProgress();
+          const done = pieces.every((p) => p.placed);
+          done ? sound.win() : sound.match();
+          updateBoard();
+          renderTray();
+        } else {
+          sound.tap();
+        }
+      }
+    }
+    if (pointers.size === 0) dragStart = null;
+  });
+
+  canvas.addEventListener('pointercancel', (e) => {
+    pointers.delete(e.pointerId);
+    if (pointers.size === 0) dragStart = null;
+  });
+
+  // Zoom, Edges, Pager, Hint, Ghost, Reset, Peek controls
+  container.querySelector('#jgZoomIn').addEventListener('click', () => {
+    sound.tap();
+    zoom = Math.min(6, +(zoom * 1.45).toFixed(2));
+    clampPan();
+    updateBoard();
+  });
+  container.querySelector('#jgZoomOut').addEventListener('click', () => {
+    sound.tap();
+    zoom = Math.max(1, +(zoom / 1.45).toFixed(2));
+    if (zoom <= 1.05) { zoom = 1; panX = 0; panY = 0; }
+    clampPan();
+    updateBoard();
+  });
+  container.querySelector('#jgFit').addEventListener('click', () => {
+    sound.tap();
+    zoom = 1; panX = 0; panY = 0;
+    updateBoard();
+  });
+  edgesBtn.addEventListener('click', () => {
+    sound.tap();
+    edgesOnly = !edgesOnly;
+    edgesBtn.classList.toggle('primary', edgesOnly);
+    edgesBtn.classList.toggle('secondary', !edgesOnly);
+    trayPage = 0;
+    renderTray();
+  });
+
+  container.querySelector('#jgPrevPage').addEventListener('click', () => {
+    sound.tap();
+    trayPage--;
+    renderTray();
+  });
+  container.querySelector('#jgNextPage').addEventListener('click', () => {
+    sound.tap();
+    trayPage++;
+    renderTray();
+  });
+
+  container.querySelector('#jgHint').addEventListener('click', () => {
+    const list = getTrayList();
+    if (list.length === 0) return;
+    const pick = (selectedId !== null && !pieces[selectedId].placed) ? pieces[selectedId] : list[0];
+    selectedId = pick.id;
+    hintId = pick.id;
+    const idxInTray = list.findIndex((p) => p.id === pick.id);
+    if (idxInTray >= 0) trayPage = Math.floor(idxInTray / TRAY_PER_PAGE);
+
+    // Smoothly zoom & center right onto the hinted spot so she can see it clearly!
+    const { cols, rows } = SIZES[sizeIdx];
+    const cellW = BOARD_PX / cols;
+    const cellH = BOARD_PX / rows;
+    const targetZoom = cols >= 15 ? 3.2 : (cols >= 10 ? 2.2 : 1.4);
+    zoom = Math.max(zoom, targetZoom);
+    const tx = (pick.c + 0.5) * cellW;
+    const ty = (pick.r + 0.5) * cellH;
+    panX = (BOARD_PX / 2 - tx) * zoom;
+    panY = (BOARD_PX / 2 - ty) * zoom;
+    clampPan();
+    sound.match();
+    updateBoard();
+    renderTray();
+  });
+
+  ghostBtn.addEventListener('click', () => {
+    showGhost = !showGhost;
+    ghostBtn.textContent = showGhost ? 'Guide: ON' : 'Guide: OFF';
+    sound.tap();
+    updateBoard();
+  });
+
+  container.querySelector('#jgReset').addEventListener('click', () => {
+    sound.tap();
+    buildPuzzle(true);
+  });
+
+  container.querySelector('#jgPeek').addEventListener('click', () => {
+    sound.tap();
+    openPeek(PAINTINGS[paintingIdx].src);
+  });
+
+  renderPickers();
+  loadImageAndBuild();
+
   return () => {};
 }

@@ -1,10 +1,18 @@
 import { sound } from './sound.js';
 
 const THEMES = [
-  { name: 'Flowers', words: ['ROSE', 'LILY', 'DAISY', 'TULIP', 'IRIS', 'POPPY'] },
-  { name: 'Birds',   words: ['ROBIN', 'WREN', 'DOVE', 'FINCH', 'SWAN', 'JAY'] },
-  { name: 'Tea Time',words: ['TEACUP', 'HONEY', 'SCONE', 'SUGAR', 'CREAM', 'MINT'] },
-  { name: 'Seaside', words: ['SHELL', 'OCEAN', 'COVE', 'SAIL', 'WAVE', 'SAND'] }
+  { name: 'Flowers',  words: ['ROSE', 'LILY', 'DAISY', 'TULIP', 'IRIS', 'POPPY'] },
+  { name: 'Birds',    words: ['ROBIN', 'WREN', 'DOVE', 'FINCH', 'SWAN', 'JAY'] },
+  { name: 'Tea Time', words: ['TEACUP', 'HONEY', 'SCONE', 'SUGAR', 'CREAM', 'MINT'] },
+  { name: 'Seaside',  words: ['SHELL', 'OCEAN', 'COVE', 'SAIL', 'WAVE', 'SAND'] },
+  { name: 'Autumn',   words: ['MAPLE', 'ACORN', 'CIDER', 'CRISP', 'AMBER', 'LEAF'] },
+  { name: 'Quilting', words: ['STITCH', 'PATCH', 'THREAD', 'LOOM', 'QUILT', 'HEM'] },
+  { name: 'Baking',   words: ['FLOUR', 'YEAST', 'PEACH', 'CRUST', 'BERRY', 'PIE'] },
+  { name: 'Herbs',    words: ['BASIL', 'THYME', 'SAGE', 'DILL', 'CLOVE', 'BAY'] },
+  { name: 'Winter',   words: ['SNOW', 'PINE', 'SCARF', 'FROST', 'HEARTH', 'SLEIGH'] },
+  { name: 'Garden',   words: ['BENCH', 'PETAL', 'ARBOR', 'BLOOM', 'VINE', 'SOIL'] },
+  { name: 'Music',    words: ['WALTZ', 'PIANO', 'CHORD', 'FLUTE', 'HYMN', 'HARP'] },
+  { name: 'Travel',   words: ['VENICE', 'BRIDGE', 'TRAIN', 'HARBOR', 'ISLE', 'MAP'] }
 ];
 
 const SIZE = 8;

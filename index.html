@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <title>Sunlit Parlor — Cozy Puzzles</title>
+  <title>Sunlit Parlor — Deluxe Puzzles</title>
 
   <!-- Apple iPhone PWA Support -->
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./img/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="./img/icon-192.png">
   <link rel="manifest" href="./manifest.json">
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./style.css?v=2.1">
 </head>
 <body>
   <header class="top-bar">
@@ -37,16 +37,16 @@
     <section id="viewHome">
       <div class="welcome-card">
         <h1>Welcome to Sunlit Parlor</h1>
-        <p>Relaxing, large-print puzzles &amp; games — no timers, no rush.</p>
+        <p>12 large-print puzzles, card games &amp; word classics — zoom in anytime, no timers, play for days.</p>
       </div>
 
       <div class="game-grid">
         <button class="game-card" data-game="jigsaw">
-          <img class="game-card-thumb" src="./img/cottage.jpg" alt="Cottage Garden Jigsaw">
+          <img class="game-card-thumb" src="./img/gazebo.jpg" alt="Jigsaw Puzzles">
           <div class="game-card-body">
-            <span class="game-card-badge">6 Paintings</span>
+            <span class="game-card-badge">12 Art • Up to 500 pcs</span>
             <h2 class="game-card-title">Jigsaw Puzzles</h2>
-            <p class="game-card-desc">Tap or swap big pieces to complete 6 pretty paintings.</p>
+            <p class="game-card-desc">Classic, odd &amp; chevron interlocking cuts with 6× zoom &amp; auto-save.</p>
           </div>
         </button>
 
@@ -55,7 +55,16 @@
           <div class="game-card-body">
             <span class="game-card-badge">3D Rotating</span>
             <h2 class="game-card-title">3D Puzzle Cube</h2>
-            <p class="game-card-desc">Spin a 3D cube with a different painting on all 6 sides!</p>
+            <p class="game-card-desc">Spin a 3D wooden cube with a different painting on all 6 sides!</p>
+          </div>
+        </button>
+
+        <button class="game-card" data-game="jacks3d">
+          <div class="game-card-icon-hero" style="background:linear-gradient(135deg,#fef3c7,#fde6d2);">🔴⭐</div>
+          <div class="game-card-body">
+            <span class="game-card-badge">3D Multi-Sweep</span>
+            <h2 class="game-card-title">3D Jacks</h2>
+            <p class="game-card-desc">High-bouncing red ball &amp; smooth multi-jack swiping!</p>
           </div>
         </button>
 
@@ -68,30 +77,75 @@
           </div>
         </button>
 
-        <button class="game-card" data-game="jacks3d">
-          <div class="game-card-icon-hero" style="background:linear-gradient(135deg,#fef3c7,#fde6d2);">🔴⭐</div>
+        <button class="game-card" data-game="solitaire">
+          <div class="game-card-icon-hero" style="background:linear-gradient(135deg,#fee2e2,#fef3c7);">♥️♠️</div>
           <div class="game-card-body">
-            <span class="game-card-badge">3D Touch Game</span>
-            <h2 class="game-card-title">3D Jacks</h2>
-            <p class="game-card-desc">Bounce the red ball &amp; swipe to scoop up golden jacks!</p>
+            <span class="game-card-badge">Klondike Cards</span>
+            <h2 class="game-card-title">Solitaire</h2>
+            <p class="game-card-desc">Big readable cards, 1-tap auto-move, Draw 1 or 3, and Undo.</p>
           </div>
         </button>
 
-        <button class="game-card" data-game="memory">
-          <img class="game-card-thumb" src="./img/birds.jpg" alt="Garden Memory Match">
+        <button class="game-card" data-game="freecell">
+          <div class="game-card-icon-hero" style="background:linear-gradient(135deg,#dcfce7,#fef3c7);">♣️♦️</div>
           <div class="game-card-body">
-            <span class="game-card-badge">Relaxing</span>
-            <h2 class="game-card-title">Garden Memory</h2>
-            <p class="game-card-desc">Flip big picture cards to find matching garden pairs.</p>
+            <span class="game-card-badge">Pure Strategy</span>
+            <h2 class="game-card-title">FreeCell</h2>
+            <p class="game-card-desc">All cards face up — 4 Free Cells, smart 1-tap moves &amp; Auto-Send.</p>
+          </div>
+        </button>
+
+        <button class="game-card" data-game="spider">
+          <div class="game-card-icon-hero" style="background:linear-gradient(135deg,#e0e7ff,#fee2e2);">🕷️♠️</div>
+          <div class="game-card-body">
+            <span class="game-card-badge">1-Suit &amp; 2-Suit</span>
+            <h2 class="game-card-title">Spider Solitaire</h2>
+            <p class="game-card-desc">Build King-to-Ace runs in wide high-contrast columns with Undo.</p>
+          </div>
+        </button>
+
+        <button class="game-card" data-game="crossword">
+          <div class="game-card-icon-hero" style="background:linear-gradient(135deg,#fef9c3,#e0f2fe);">✏️📰</div>
+          <div class="game-card-body">
+            <span class="game-card-badge">Large-Print Clues</span>
+            <h2 class="game-card-title">Mini Crosswords</h2>
+            <p class="game-card-desc">Clever interlocking word squares with big tap keyboard &amp; hints.</p>
+          </div>
+        </button>
+
+        <button class="game-card" data-game="sudoku">
+          <div class="game-card-icon-hero" style="background:linear-gradient(135deg,#e0e7ff,#fef3c7);">🔢✨</div>
+          <div class="game-card-body">
+            <span class="game-card-badge">4 Skill Levels</span>
+            <h2 class="game-card-title">Large-Print Sudoku</h2>
+            <p class="game-card-desc">Endless classic 9×9 puzzles from Gentle to Expert with Pencil Notes.</p>
+          </div>
+        </button>
+
+        <button class="game-card" data-game="cryptogram">
+          <div class="game-card-icon-hero" style="background:linear-gradient(135deg,#fce7f3,#fef3c7);">🔐📜</div>
+          <div class="game-card-body">
+            <span class="game-card-badge">18 Classic Quotes</span>
+            <h2 class="game-card-title">Quote Cryptogram</h2>
+            <p class="game-card-desc">Decode uplifting famous quotes &amp; proverbs letter by letter.</p>
           </div>
         </button>
 
         <button class="game-card" data-game="wordsearch">
           <div class="game-card-icon-hero" style="background:linear-gradient(135deg,#e0f2fe,#ede9fe);">🔎📖</div>
           <div class="game-card-body">
-            <span class="game-card-badge">Large Print</span>
+            <span class="game-card-badge">12 Cozy Themes</span>
             <h2 class="game-card-title">Word Search</h2>
-            <p class="game-card-desc">Find cozy flower, bird &amp; ocean words in big letters.</p>
+            <p class="game-card-desc">Find flowers, birds, quilting, baking &amp; travel words in big print.</p>
+          </div>
+        </button>
+
+        <button class="game-card" data-game="memory">
+          <img class="game-card-thumb" src="./img/hummingbirds.jpg" alt="Garden Memory Match">
+          <div class="game-card-body">
+            <span class="game-card-badge">Relaxing</span>
+            <h2 class="game-card-title">Garden Memory</h2>
+            <p class="game-card-desc">Flip big picture cards to find matching garden pairs.</p>
           </div>
         </button>
       </div>
@@ -109,6 +163,6 @@
     </div>
   </div>
 
-  <script type="module" src="./js/app.js"></script>
+  <script type="module" src="./js/app.js?v=2.1"></script>
 </body>
 </html>

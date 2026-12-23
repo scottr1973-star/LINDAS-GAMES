@@ -5,6 +5,12 @@ import { mountMahjong } from './mahjong.js';
 import { mountJacks3D } from './jacks3d.js';
 import { mountMemory } from './memory.js';
 import { mountWordSearch } from './wordsearch.js';
+import { mountSolitaire } from './solitaire.js';
+import { mountFreeCell } from './freecell.js';
+import { mountSpider } from './spider.js';
+import { mountCrossword } from './crossword.js';
+import { mountSudoku } from './sudoku.js';
+import { mountCryptogram } from './cryptogram.js';
 
 const viewHome = document.getElementById('viewHome');
 const viewGame = document.getElementById('viewGame');
@@ -33,7 +39,6 @@ peekModal.addEventListener('click', (e) => {
   if (e.target === peekModal) peekModal.classList.add('hidden');
 });
 
-// Accessible text size toggle
 btnTextSize.addEventListener('click', () => {
   document.body.classList.toggle('large-text');
   const isBig = document.body.classList.contains('large-text');
@@ -41,14 +46,12 @@ btnTextSize.addEventListener('click', () => {
   sound.tap();
 });
 
-// Gentle sound toggle
 btnSound.addEventListener('click', () => {
   sound.enabled = !sound.enabled;
   btnSound.textContent = sound.enabled ? '🔊' : '🔇';
   if (sound.enabled) sound.tap();
 });
 
-// Show iPhone Add-to-Home-Screen guide when not already installed standalone
 const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 if (!isStandalone && !sessionStorage.getItem('sp_hide_install')) {
   installBanner.classList.remove('hidden');
@@ -59,12 +62,18 @@ btnCloseInstall.addEventListener('click', () => {
 });
 
 const GAMES = {
-  jigsaw:     { title: 'Jigsaw Puzzles', mount: mountJigsaw2D },
-  cube3d:     { title: '3D Puzzle Cube', mount: mountCube3D },
-  mahjong:    { title: 'Cozy Mahjong',   mount: mountMahjong },
-  jacks3d:    { title: '3D Jacks',       mount: mountJacks3D },
-  memory:     { title: 'Garden Memory',  mount: mountMemory },
-  wordsearch: { title: 'Word Search',    mount: mountWordSearch }
+  jigsaw:     { title: 'Jigsaw Puzzles',   mount: mountJigsaw2D },
+  cube3d:     { title: '3D Puzzle Cube',   mount: mountCube3D },
+  mahjong:    { title: 'Cozy Mahjong',     mount: mountMahjong },
+  jacks3d:    { title: '3D Jacks',         mount: mountJacks3D },
+  solitaire:  { title: 'Solitaire',        mount: mountSolitaire },
+  freecell:   { title: 'FreeCell',         mount: mountFreeCell },
+  spider:     { title: 'Spider Solitaire', mount: mountSpider },
+  crossword:  { title: 'Mini Crosswords',  mount: mountCrossword },
+  sudoku:     { title: 'Sudoku',           mount: mountSudoku },
+  cryptogram: { title: 'Quote Cryptogram', mount: mountCryptogram },
+  memory:     { title: 'Garden Memory',    mount: mountMemory },
+  wordsearch: { title: 'Word Search',      mount: mountWordSearch }
 };
 
 function goHome() {
@@ -105,7 +114,6 @@ document.querySelectorAll('.game-card[data-game]').forEach((card) => {
   card.addEventListener('click', () => openGame(card.dataset.game));
 });
 
-// Register offline-first service worker
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(() => {});

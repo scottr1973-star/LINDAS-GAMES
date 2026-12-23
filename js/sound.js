@@ -51,18 +51,18 @@ class GentleSound {
     const gain = ctx.createGain();
     osc.type = 'sine';
     osc.frequency.setValueAtTime(190, now);
-    osc.frequency.exponentialRampToValueAtTime(340, now + 0.11);
+    osc.frequency.exponentialRampToValueAtTime(380, now + 0.13);
     gain.gain.setValueAtTime(0.12, now);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.15);
     osc.connect(gain);
     gain.connect(ctx.destination);
     osc.start(now);
-    osc.stop(now + 0.16);
+    osc.stop(now + 0.17);
   }
 
   jack() {
-    this.tone(880, 0.12, 'triangle', 0.1, 0);
-    this.tone(1174.66, 0.15, 'sine', 0.09, 0.05);
+    this.tone(880, 0.11, 'triangle', 0.1, 0);
+    this.tone(1174.66, 0.14, 'sine', 0.09, 0.045);
   }
 
   win() {
@@ -74,10 +74,16 @@ class GentleSound {
 export const sound = new GentleSound();
 
 export const PAINTINGS = [
-  { id: 'cottage',     name: 'Cottage',     title: 'Hydrangea Cottage',     src: './img/cottage.jpg' },
-  { id: 'birds',       name: 'Songbirds',   title: 'Cardinal & Blossoms',   src: './img/birds.jpg' },
-  { id: 'lighthouse',  name: 'Lighthouse',  title: 'Sunset Cove',           src: './img/lighthouse.jpg' },
-  { id: 'tabby',       name: 'Tabby Cat',   title: 'Cozy Windowsill',       src: './img/tabby.jpg' },
-  { id: 'butterflies', name: 'Butterflies', title: 'Lavender Meadow',       src: './img/butterflies.jpg' },
-  { id: 'sunflowers',  name: 'Sunflowers',  title: 'Stained Glass Garden',  src: './img/sunflowers.jpg' }
+  { id: 'cottage',      name: 'Cottage',      title: 'Hydrangea Cottage',       src: './img/cottage.jpg' },
+  { id: 'birds',        name: 'Songbirds',    title: 'Cardinal & Blossoms',     src: './img/birds.jpg' },
+  { id: 'lighthouse',   name: 'Lighthouse',   title: 'Sunset Cove',             src: './img/lighthouse.jpg' },
+  { id: 'tabby',        name: 'Tabby Cat',    title: 'Cozy Windowsill',         src: './img/tabby.jpg' },
+  { id: 'butterflies',  name: 'Butterflies',  title: 'Lavender Meadow',         src: './img/butterflies.jpg' },
+  { id: 'sunflowers',   name: 'Sunflowers',   title: 'Stained Glass Garden',    src: './img/sunflowers.jpg' },
+  { id: 'venice',       name: 'Venice',       title: 'Venetian Canal Sunset',   src: './img/venice.jpg' },
+  { id: 'bridge',       name: 'Bridge',       title: 'Autumn Covered Bridge',   src: './img/bridge.jpg' },
+  { id: 'gazebo',       name: 'Rose Gazebo',  title: 'English Rose Gazebo',     src: './img/gazebo.jpg' },
+  { id: 'barn',         name: 'Winter Barn',  title: 'Snowy Red Barn',          src: './img/barn.jpg' },
+  { id: 'hummingbirds', name: 'Hummingbirds', title: 'Hummingbirds & Vines',    src: './img/hummingbirds.jpg' },
+  { id: 'quilt',        name: 'Quilt Porch',  title: 'Heirloom Quilt Porch',    src: './img/quilt.jpg' }
 ];
