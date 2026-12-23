@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sunlit-parlor-v2-3';
+const CACHE_NAME = 'sunlit-parlor-v2-4';
 const ASSETS = [
   './',
   './index.html',
@@ -6,6 +6,7 @@ const ASSETS = [
   './manifest.json',
   './lib/three.module.js',
   './js/sound.js',
+  './js/storage.js',
   './js/cardui.js',
   './js/jigsaw2d.js',
   './js/cube3d.js',

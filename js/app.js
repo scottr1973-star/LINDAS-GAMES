@@ -1,4 +1,5 @@
 import { sound } from './sound.js';
+import { requestPersistentStorage, saveGameState, loadGameState, listSavedGameIds } from './storage.js';
 import { mountJigsaw2D } from './jigsaw2d.js';
 import { mountCube3D } from './cube3d.js';
 import { mountMahjong } from './mahjong.js';
@@ -39,18 +40,73 @@ peekModal.addEventListener('click', (e) => {
   if (e.target === peekModal) peekModal.classList.add('hidden');
 });
 
+function savePrefs() {
+  saveGameState('app_prefs', {
+    largeText: document.body.classList.contains('large-text'),
+    soundEnabled: sound.enabled
+  });
+}
+
 btnTextSize.addEventListener('click', () => {
   document.body.classList.toggle('large-text');
   const isBig = document.body.classList.contains('large-text');
   btnTextSize.textContent = isBig ? 'A−' : 'A+';
+  savePrefs();
   sound.tap();
 });
 
 btnSound.addEventListener('click', () => {
   sound.enabled = !sound.enabled;
   btnSound.textContent = sound.enabled ? '🔊' : '🔇';
+  savePrefs();
   if (sound.enabled) sound.tap();
 });
+
+requestPersistentStorage();
+loadGameState('app_prefs').then((prefs) => {
+  if (!prefs) return;
+  if (prefs.largeText) {
+    document.body.classList.add('large-text');
+    btnTextSize.textContent = 'A−';
+  }
+  if (prefs.soundEnabled === false) {
+    sound.enabled = false;
+    btnSound.textContent = '🔇';
+  }
+});
+
+const SAVE_PREFIXES = {
+  jigsaw: 'sp_jigsaw_v2_',
+  crossword: 'crossword_state',
+  sudoku: 'sudoku_state',
+  cryptogram: 'cryptogram_state',
+  wordsearch: 'wordsearch_state',
+  mahjong: 'mahjong_state',
+  solitaire: 'solitaire_state',
+  freecell: 'freecell_state',
+  spider: 'spider_state',
+  memory: 'memory_state'
+};
+
+async function refreshResumeBadges() {
+  const keys = await listSavedGameIds();
+  document.querySelectorAll('.game-card[data-game]').forEach((card) => {
+    const g = card.dataset.game;
+    const pref = SAVE_PREFIXES[g];
+    if (!pref) return;
+    const hasSave = [...keys].some((k) => k === pref || k.startsWith(pref));
+    let pill = card.querySelector('.resume-pill');
+    if (hasSave && !pill) {
+      pill = document.createElement('span');
+      pill.className = 'resume-pill';
+      pill.textContent = '● Saved';
+      card.querySelector('.game-card-body')?.prepend(pill);
+    } else if (!hasSave && pill) {
+      pill.remove();
+    }
+  });
+}
+refreshResumeBadges();
 
 const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 if (!isStandalone && !sessionStorage.getItem('sp_hide_install')) {
@@ -69,7 +125,7 @@ const GAMES = {
   solitaire:  { title: 'Solitaire',        mount: mountSolitaire },
   freecell:   { title: 'FreeCell',         mount: mountFreeCell },
   spider:     { title: 'Spider Solitaire', mount: mountSpider },
-  crossword:  { title: 'Mini Crosswords',  mount: mountCrossword },
+  crossword:  { title: 'Classic Crosswords', mount: mountCrossword },
   sudoku:     { title: 'Sudoku',           mount: mountSudoku },
   cryptogram: { title: 'Quote Cryptogram', mount: mountCryptogram },
   memory:     { title: 'Garden Memory',    mount: mountMemory },
@@ -87,6 +143,7 @@ function goHome() {
   btnHome.classList.add('hidden');
   brandTitle.textContent = '🌻 Sunlit Parlor';
   window.scrollTo(0, 0);
+  refreshResumeBadges();
 }
 
 function openGame(key) {

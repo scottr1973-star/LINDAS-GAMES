@@ -1,4 +1,5 @@
 import { sound } from './sound.js';
+import { saveGameState, loadGameState } from './storage.js';
 
 const THEMES = [
   { name: 'Flowers',  words: ['ROSE', 'LILY', 'DAISY', 'TULIP', 'IRIS', 'POPPY'] },
@@ -81,7 +82,18 @@ export function mountWordSearch(container) {
     return out;
   }
 
+  let alive = true;
+  function persistWS() {
+    if (!grid.length) return;
+    saveGameState('wordsearch_state', {
+      themeIdx, grid, placements,
+      foundWords: [...foundWords],
+      foundCells: [...foundCells]
+    });
+  }
+
   function render() {
+    persistWS();
     const theme = THEMES[themeIdx];
     const total = placements.length;
     const won = foundWords.size === total;
@@ -210,7 +222,22 @@ export function mountWordSearch(container) {
     });
   }
 
-  buildPuzzle();
-  render();
-  return () => {};
+  (async () => {
+    const saved = await loadGameState('wordsearch_state');
+    if (!alive) return;
+    if (saved && Array.isArray(saved.grid) && saved.grid.length === SIZE && Array.isArray(saved.placements)) {
+      themeIdx = typeof saved.themeIdx === 'number' ? saved.themeIdx : 0;
+      grid = saved.grid;
+      placements = saved.placements;
+      foundWords = new Set(saved.foundWords || []);
+      foundCells = new Set(saved.foundCells || []);
+      startCell = null;
+      hintCell = null;
+      render();
+    } else {
+      buildPuzzle();
+      render();
+    }
+  })();
+  return () => { alive = false; };
 }

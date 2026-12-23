@@ -1,4 +1,5 @@
 import { sound } from './sound.js';
+import { saveGameState, loadGameState } from './storage.js';
 import { realCardHTML } from './cardui.js';
 
 const RANKS = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
@@ -10,6 +11,10 @@ export function mountSpider(container) {
   let completedRuns = 0;
   let moves = 0;
   let undoStack = [];
+  let alive = true;
+  function persistSpider() {
+    if (cols.length === 8) saveGameState('spider_state', { suitMode, cols, stock, completedRuns, moves });
+  }
 
   container.innerHTML = `
     <div class="game-panel">
@@ -133,6 +138,7 @@ export function mountSpider(container) {
   }
 
   function render() {
+    persistSpider();
     const dealsLeft = Math.floor(stock.length / 8);
     statusEl.innerHTML = `<span>Runs Cleared: ${completedRuns} / 8</span><span>Moves: ${moves}</span>`;
     dealBtn.textContent = dealsLeft > 0 ? `🃏 Deal Row (${dealsLeft} left)` : 'No Deals Left';
@@ -209,6 +215,21 @@ export function mountSpider(container) {
     newDeal();
   });
 
-  newDeal();
-  return () => {};
+  (async () => {
+    const saved = await loadGameState('spider_state');
+    if (!alive) return;
+    if (saved && Array.isArray(saved.cols) && saved.cols.length === 8) {
+      suitMode = saved.suitMode === 2 ? 2 : 1;
+      suitBtn.textContent = suitMode === 1 ? '1 Suit (♠)' : '2 Suits (♠♥)';
+      cols = saved.cols;
+      stock = saved.stock || [];
+      completedRuns = saved.completedRuns || 0;
+      moves = saved.moves || 0;
+      undoStack = [];
+      render();
+    } else {
+      newDeal();
+    }
+  })();
+  return () => { alive = false; };
 }

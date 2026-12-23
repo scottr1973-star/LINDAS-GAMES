@@ -1,4 +1,5 @@
 import { sound } from './sound.js';
+import { saveGameState, loadGameState } from './storage.js';
 
 // 6 Mathematically Verified 7x7 Classic 180°-Symmetric Newspaper Crosswords
 // '#' represents a solid black square. Every white square is double-checked (both Across & Down).
@@ -242,6 +243,8 @@ export function mountCrossword(container) {
   let selR = 0;
   let selC = 0;
   let dir = 'A'; // 'A' across, 'D' down
+  let alive = true;
+  let allProgress = {}; // pIdx -> { values, checkMarks }
 
   container.innerHTML = `
     <div class="game-panel cw-panel">
@@ -295,16 +298,30 @@ export function mountCrossword(container) {
     return [0, 0];
   }
 
-  function startPuzzle() {
+  function persistCrossword() {
+    allProgress[pIdx] = { values, checkMarks };
+    saveGameState('crossword_state', { pIdx, allProgress });
+  }
+
+  function startPuzzle(forceClear = false) {
     const p = CROSSWORDS[pIdx];
     meta = analyzeGrid(p.grid);
-    values = Array.from({ length: meta.R }, () => Array(meta.C).fill(''));
-    checkMarks = Array.from({ length: meta.R }, () => Array(meta.C).fill(''));
+    const saved = !forceClear && allProgress[pIdx];
+    if (saved && Array.isArray(saved.values) && saved.values.length === meta.R) {
+      values = saved.values.map((row) => row.slice());
+      checkMarks = (saved.checkMarks && saved.checkMarks.length === meta.R)
+        ? saved.checkMarks.map((row) => row.slice())
+        : Array.from({ length: meta.R }, () => Array(meta.C).fill(''));
+    } else {
+      values = Array.from({ length: meta.R }, () => Array(meta.C).fill(''));
+      checkMarks = Array.from({ length: meta.R }, () => Array(meta.C).fill(''));
+    }
     const [fr, fc] = findFirstWhite(p.grid);
     selR = fr;
     selC = fc;
     dir = meta.cellToAcross[selR][selC] ? 'A' : 'D';
-    winEl.classList.add('hidden');
+    winEl.classList.toggle('hidden', !checkSolved());
+    persistCrossword();
     render();
   }
 
@@ -355,6 +372,7 @@ export function mountCrossword(container) {
         }
       }
     }
+    persistCrossword();
     render();
   }
 
@@ -375,6 +393,7 @@ export function mountCrossword(container) {
         }
       }
     }
+    persistCrossword();
     sound.tap();
     render();
   }
@@ -538,6 +557,7 @@ export function mountCrossword(container) {
       }
     });
     if (allGood) sound.match(); else sound.tap();
+    persistCrossword();
     render();
   });
 
@@ -559,12 +579,13 @@ export function mountCrossword(container) {
         }
       }
     }
+    persistCrossword();
     render();
   });
 
   container.querySelector('#cwClear').addEventListener('click', () => {
     sound.tap();
-    startPuzzle();
+    startPuzzle(true);
   });
 
   container.querySelector('#cwNext').addEventListener('click', () => {
@@ -573,8 +594,17 @@ export function mountCrossword(container) {
     startPuzzle();
   });
 
-  startPuzzle();
+  (async () => {
+    const saved = await loadGameState('crossword_state');
+    if (!alive) return;
+    if (saved) {
+      if (typeof saved.pIdx === 'number' && saved.pIdx >= 0 && saved.pIdx < CROSSWORDS.length) pIdx = saved.pIdx;
+      if (saved.allProgress && typeof saved.allProgress === 'object') allProgress = saved.allProgress;
+    }
+    startPuzzle(false);
+  })();
   return () => {
+    alive = false;
     window.removeEventListener('keydown', onKeyDown);
   };
 }

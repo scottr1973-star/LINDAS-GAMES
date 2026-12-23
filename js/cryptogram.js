@@ -1,4 +1,5 @@
 import { sound } from './sound.js';
+import { saveGameState, loadGameState } from './storage.js';
 
 const QUOTES = [
   { text: 'KEEP YOUR FACE ALWAYS TOWARD THE SUNSHINE AND SHADOWS WILL FALL BEHIND YOU', author: 'Walt Whitman' },
@@ -45,6 +46,10 @@ export function mountCryptogram(container) {
   let guesses = {}; // cipherLetter -> guessedPlainLetter
   let selectedCipher = null;
   let solvedCount = 0;
+  let alive = true;
+  function persistCrypto() {
+    saveGameState('cryptogram_state', { qIdx, enc, guesses, solvedCount });
+  }
 
   container.innerHTML = `
     <div class="game-panel">
@@ -115,6 +120,7 @@ export function mountCryptogram(container) {
     const usedPlain = new Set(Object.values(guesses));
     statusEl.innerHTML = `<span>Quote ${qIdx + 1} of ${QUOTES.length}</span><span>Solved: ${solvedCount}</span>`;
 
+    persistCrypto();
     boardEl.innerHTML = '';
     const words = q.text.split(' ');
     words.forEach((word) => {
@@ -226,6 +232,26 @@ export function mountCryptogram(container) {
     startQuote();
   });
 
-  startQuote();
-  return () => {};
+  (async () => {
+    const saved = await loadGameState('cryptogram_state');
+    if (!alive) return;
+    if (saved && saved.enc && typeof saved.qIdx === 'number' && saved.qIdx < QUOTES.length) {
+      qIdx = saved.qIdx;
+      enc = saved.enc;
+      guesses = saved.guesses || {};
+      solvedCount = saved.solvedCount || 0;
+      selectedCipher = null;
+      for (const ch of QUOTES[qIdx].text) {
+        if (ch >= 'A' && ch <= 'Z' && !guesses[enc[ch]]) { selectedCipher = enc[ch]; break; }
+      }
+      if (isSolved()) {
+        authorEl.textContent = `— ${QUOTES[qIdx].author}`;
+        winEl.classList.remove('hidden');
+      }
+      render();
+    } else {
+      startQuote();
+    }
+  })();
+  return () => { alive = false; };
 }

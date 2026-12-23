@@ -1,4 +1,5 @@
 import { sound } from './sound.js';
+import { saveGameState, loadGameState } from './storage.js';
 import { realCardHTML } from './cardui.js';
 
 const SUITS = [
@@ -16,6 +17,10 @@ export function mountFreeCell(container) {
   let selected = null; // { zone: 'cell'|'col', idx }
   let undoStack = [];
   let moves = 0;
+  let alive = true;
+  function persistFreeCell() {
+    saveGameState('freecell_state', { cells, foundations, cols, moves });
+  }
 
   container.innerHTML = `
     <div class="game-panel">
@@ -197,6 +202,7 @@ export function mountFreeCell(container) {
   }
 
   function render() {
+    persistFreeCell();
     const fTotal = foundations.reduce((a, b) => a + b.length, 0);
     statusEl.innerHTML = `<span>Foundations: ${fTotal} / 52</span><span>Moves: ${moves}</span>`;
     if (fTotal === 52) {
@@ -316,6 +322,20 @@ export function mountFreeCell(container) {
     newDeal();
   });
 
-  newDeal();
-  return () => {};
+  (async () => {
+    const saved = await loadGameState('freecell_state');
+    if (!alive) return;
+    if (saved && Array.isArray(saved.cols) && saved.cols.length === 8) {
+      cells = saved.cells || [null, null, null, null];
+      foundations = saved.foundations || [[], [], [], []];
+      cols = saved.cols;
+      moves = saved.moves || 0;
+      selected = null;
+      undoStack = [];
+      render();
+    } else {
+      newDeal();
+    }
+  })();
+  return () => { alive = false; };
 }

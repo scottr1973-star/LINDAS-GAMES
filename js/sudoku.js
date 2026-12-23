@@ -1,4 +1,5 @@
 import { sound } from './sound.js';
+import { saveGameState, loadGameState } from './storage.js';
 
 const LEVELS = [
   { id: 'gentle',  label: 'Gentle',  clues: 42 },
@@ -48,6 +49,14 @@ export function mountSudoku(container) {
   let selected = -1;
   let noteMode = false;
   let undoStack = [];
+  let alive = true;
+  function persistSudoku() {
+    if (values.length !== 81) return;
+    saveGameState('sudoku_state', {
+      levelIdx, solution, given, values,
+      notes: notes.map((s) => [...s])
+    });
+  }
 
   container.innerHTML = `
     <div class="game-panel">
@@ -107,6 +116,7 @@ export function mountSudoku(container) {
     selected = values.findIndex((v) => v === 0);
     undoStack = [];
     winEl.classList.add('hidden');
+    persistSudoku();
     render();
   }
 
@@ -132,6 +142,7 @@ export function mountSudoku(container) {
 
     statusEl.innerHTML = `<span>${LEVELS[levelIdx].label} Sudoku</span><span>${filled} / 81 filled</span>`;
 
+    persistSudoku();
     boardEl.innerHTML = '';
     for (let i = 0; i < 81; i++) {
       const r = Math.floor(i / 9), c = i % 9;
@@ -241,7 +252,25 @@ export function mountSudoku(container) {
     startNew();
   });
 
-  renderLevels();
-  startNew();
-  return () => {};
+  (async () => {
+    const saved = await loadGameState('sudoku_state');
+    if (!alive) return;
+    if (saved && Array.isArray(saved.values) && saved.values.length === 81) {
+      levelIdx = typeof saved.levelIdx === 'number' ? saved.levelIdx : 0;
+      solution = saved.solution;
+      given = saved.given;
+      values = saved.values;
+      notes = Array.isArray(saved.notes) ? saved.notes.map((arr) => new Set(arr)) : Array.from({ length: 81 }, () => new Set());
+      selected = values.findIndex((v) => v === 0);
+      if (selected < 0) selected = 0;
+      undoStack = [];
+      winEl.classList.toggle('hidden', !values.every((v, i) => v === solution[i]));
+      renderLevels();
+      render();
+    } else {
+      renderLevels();
+      startNew();
+    }
+  })();
+  return () => { alive = false; };
 }

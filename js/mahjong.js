@@ -1,4 +1,5 @@
 import { sound } from './sound.js';
+import { saveGameState, loadGameState } from './storage.js';
 
 const SYMBOLS = [
   { id: 'rose',   icon: '🌹', label: 'ROSE',   color: '#be123c' },
@@ -134,6 +135,10 @@ export function mountMahjong(container) {
   let selectedId = null;
   let hintIds = [];
   let history = [];
+  let alive = true;
+  function persistMahjong() {
+    if (tiles.length) saveGameState('mahjong_state', { boardId, tiles });
+  }
 
   function deal() {
     const coords = buildCoords(boardId);
@@ -199,6 +204,7 @@ export function mountMahjong(container) {
   }
 
   function render() {
+    persistMahjong();
     const remaining = tiles.filter((t) => !t.removed);
     const won = remaining.length === 0;
     const validPair = won ? null : findValidPair();
@@ -359,7 +365,20 @@ export function mountMahjong(container) {
     if (winNew) winNew.addEventListener('click', doNew);
   }
 
-  deal();
-  render();
-  return () => {};
+  (async () => {
+    const saved = await loadGameState('mahjong_state');
+    if (!alive) return;
+    if (saved && Array.isArray(saved.tiles) && saved.tiles.length > 0) {
+      boardId = saved.boardId || 'turtle';
+      tiles = saved.tiles;
+      selectedId = null;
+      hintIds = [];
+      history = [];
+      render();
+    } else {
+      deal();
+      render();
+    }
+  })();
+  return () => { alive = false; };
 }

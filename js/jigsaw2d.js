@@ -1,4 +1,5 @@
 import { sound, PAINTINGS } from './sound.js';
+import { saveGameState, loadGameState, deleteGameState } from './storage.js';
 
 // Real tabletop puzzle sizes all the way up to 500 pieces!
 const SIZES = [
@@ -198,20 +199,39 @@ export function mountJigsaw2D(container, { openPeek }) {
     return `sp_jigsaw_v2_${p.id}_${sz.cols}x${sz.rows}_${shapeId}`;
   }
 
-  function saveProgress() {
-    try {
-      const placedIds = pieces.filter((p) => p.placed).map((p) => p.id);
-      localStorage.setItem(saveKey(), JSON.stringify(placedIds));
-    } catch {}
+  let alive = true;
+  let buildSeq = 0;
+
+  function saveConfig() {
+    saveGameState('jigsaw_config', { paintingIdx, sizeIdx, shapeId, showGhost, edgesOnly });
   }
 
-  function loadProgress() {
+  function saveProgress() {
+    const placedIds = pieces.filter((p) => p.placed).map((p) => p.id);
+    saveGameState(saveKey(), { placedIds, trayPage });
+    saveConfig();
+  }
+
+  async function loadProgress() {
+    const rec = await loadGameState(saveKey());
+    if (rec && Array.isArray(rec.placedIds)) {
+      return { placedSet: new Set(rec.placedIds), savedPage: rec.trayPage || 0 };
+    }
+    if (Array.isArray(rec)) {
+      return { placedSet: new Set(rec), savedPage: 0 };
+    }
+    // Migrate legacy localStorage save if present
     try {
       const raw = localStorage.getItem(saveKey());
-      return raw ? new Set(JSON.parse(raw)) : new Set();
-    } catch {
-      return new Set();
-    }
+      if (raw) {
+        const ids = JSON.parse(raw);
+        if (Array.isArray(ids)) {
+          saveGameState(saveKey(), { placedIds: ids, trayPage: 0 });
+          return { placedSet: new Set(ids), savedPage: 0 };
+        }
+      }
+    } catch {}
+    return { placedSet: new Set(), savedPage: 0 };
   }
 
   function renderPickers() {
@@ -258,12 +278,21 @@ export function mountJigsaw2D(container, { openPeek }) {
     });
   }
 
-  function buildPuzzle(forceReset = false) {
+  async function buildPuzzle(forceReset = false) {
+    const seq = ++buildSeq;
     const { cols, rows } = SIZES[sizeIdx];
     const rand = seededRand(cols * 997 + rows * 313 + paintingIdx * 71 + shapeId.length * 19);
-    const saved = forceReset ? new Set() : loadProgress();
+    saveConfig();
+    let saved = new Set();
+    let savedPage = 0;
     if (forceReset) {
+      await deleteGameState(saveKey());
       try { localStorage.removeItem(saveKey()); } catch {}
+    } else {
+      const loaded = await loadProgress();
+      if (!alive || seq !== buildSeq) return;
+      saved = loaded.placedSet;
+      savedPage = loaded.savedPage;
     }
 
     // Build shared interlocking edge grids so neighboring pieces fit together with 100% precision!
@@ -304,7 +333,7 @@ export function mountJigsaw2D(container, { openPeek }) {
 
     selectedId = null;
     hintId = null;
-    trayPage = 0;
+    trayPage = savedPage;
     zoom = 1;
     panX = 0;
     panY = 0;
@@ -660,8 +689,19 @@ export function mountJigsaw2D(container, { openPeek }) {
     openPeek(PAINTINGS[paintingIdx].src);
   });
 
-  renderPickers();
-  loadImageAndBuild();
+  (async () => {
+    const cfg = await loadGameState('jigsaw_config');
+    if (!alive) return;
+    if (cfg) {
+      if (typeof cfg.paintingIdx === 'number' && cfg.paintingIdx >= 0 && cfg.paintingIdx < PAINTINGS.length) paintingIdx = cfg.paintingIdx;
+      if (typeof cfg.sizeIdx === 'number' && cfg.sizeIdx >= 0 && cfg.sizeIdx < SIZES.length) sizeIdx = cfg.sizeIdx;
+      if (typeof cfg.shapeId === 'string' && SHAPES.some((s) => s.id === cfg.shapeId)) shapeId = cfg.shapeId;
+      if (typeof cfg.showGhost === 'boolean') { showGhost = cfg.showGhost; ghostBtn.textContent = showGhost ? 'Guide: ON' : 'Guide: OFF'; }
+      if (typeof cfg.edgesOnly === 'boolean') { edgesOnly = cfg.edgesOnly; edgesBtn.classList.toggle('active', edgesOnly); }
+    }
+    renderPickers();
+    loadImageAndBuild();
+  })();
 
-  return () => {};
+  return () => { alive = false; };
 }

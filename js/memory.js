@@ -1,4 +1,5 @@
 import { sound } from './sound.js';
+import { saveGameState, loadGameState } from './storage.js';
 
 const GARDEN_CARDS = [
   { id: 'rose',   emoji: '🌹', word: 'Rose' },
@@ -18,6 +19,10 @@ export function mountMemory(container) {
   let matched = new Set();
   let busy = false;
   let tries = 0;
+  let alive = true;
+  function persistMemory() {
+    if (deck.length) saveGameState('memory_state', { pairs, deck, matched: [...matched], tries });
+  }
 
   function setup() {
     const chosen = GARDEN_CARDS.slice(0, pairs);
@@ -33,6 +38,7 @@ export function mountMemory(container) {
   }
 
   function render() {
+    persistMemory();
     const won = matched.size === pairs;
     const cols = pairs === 6 ? 3 : 4;
 
@@ -127,7 +133,21 @@ export function mountMemory(container) {
     });
   }
 
-  setup();
-  render();
-  return () => {};
+  (async () => {
+    const saved = await loadGameState('memory_state');
+    if (!alive) return;
+    if (saved && Array.isArray(saved.deck) && saved.deck.length > 0) {
+      pairs = saved.pairs === 8 ? 8 : 6;
+      deck = saved.deck;
+      matched = new Set(saved.matched || []);
+      tries = saved.tries || 0;
+      flipped = [];
+      busy = false;
+      render();
+    } else {
+      setup();
+      render();
+    }
+  })();
+  return () => { alive = false; };
 }

@@ -1,4 +1,5 @@
 import { sound } from './sound.js';
+import { saveGameState, loadGameState } from './storage.js';
 import { realCardHTML } from './cardui.js';
 
 const SUITS = [
@@ -18,6 +19,10 @@ export function mountSolitaire(container) {
   let selected = null; // { zone: 'waste'|'tab'|'fnd', col, idx }
   let undoStack = [];
   let moves = 0;
+  let alive = true;
+  function persistSolitaire() {
+    saveGameState('solitaire_state', { drawCount, stock, waste, foundations, tableau, moves });
+  }
 
   container.innerHTML = `
     <div class="game-panel">
@@ -228,6 +233,7 @@ export function mountSolitaire(container) {
   }
 
   function render() {
+    persistSolitaire();
     const fTotal = foundations.reduce((a, b) => a + b.length, 0);
     statusEl.innerHTML = `<span>Foundations: ${fTotal} / 52</span><span>Moves: ${moves}</span>`;
     if (fTotal === 52) {
@@ -384,6 +390,23 @@ export function mountSolitaire(container) {
     newDeal();
   });
 
-  newDeal();
-  return () => {};
+  (async () => {
+    const saved = await loadGameState('solitaire_state');
+    if (!alive) return;
+    if (saved && Array.isArray(saved.tableau) && saved.tableau.length === 7) {
+      drawCount = saved.drawCount === 3 ? 3 : 1;
+      drawBtn.textContent = drawCount === 1 ? 'Draw 1' : 'Draw 3';
+      stock = saved.stock || [];
+      waste = saved.waste || [];
+      foundations = saved.foundations || [[], [], [], []];
+      tableau = saved.tableau;
+      moves = saved.moves || 0;
+      selected = null;
+      undoStack = [];
+      render();
+    } else {
+      newDeal();
+    }
+  })();
+  return () => { alive = false; };
 }
