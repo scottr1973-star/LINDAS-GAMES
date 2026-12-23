@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Sunlit Parlor — Cozy Puzzles</title>
+
+  <!-- Apple iPhone PWA Support -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Sunlit Parlor">
+  <meta name="theme-color" content="#234e41">
+  <link rel="apple-touch-icon" sizes="180x180" href="./img/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./img/icon-192.png">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="top-bar">
+    <div class="top-bar-left">
+      <button id="btnHome" class="pill-btn home-btn hidden" aria-label="Back to Games">◀ Games</button>
+      <span id="brandTitle" class="brand-title">🌻 Sunlit Parlor</span>
+    </div>
+    <div class="top-actions">
+      <button id="btnTextSize" class="pill-btn" aria-label="Toggle Larger Text">A+</button>
+      <button id="btnSound" class="pill-btn" aria-label="Toggle Sound">🔊</button>
+    </div>
+  </header>
+
+  <div id="installBanner" class="install-banner hidden">
+    <p><strong>Save to iPhone Home Screen:</strong> Tap the Safari <strong>Share</strong> button (square with arrow ↑), then tap <strong>&ldquo;Add to Home Screen&rdquo;</strong>.</p>
+    <button id="btnCloseInstall" class="close-banner" aria-label="Dismiss">✕</button>
+  </div>
+
+  <main class="app-main">
+    <!-- HOME SCREEN -->
+    <section id="viewHome">
+      <div class="welcome-card">
+        <h1>Welcome to Sunlit Parlor</h1>
+        <p>Relaxing, large-print puzzles &amp; games — no timers, no rush.</p>
+      </div>
+
+      <div class="game-grid">
+        <button class="game-card" data-game="jigsaw">
+          <img class="game-card-thumb" src="./img/cottage.jpg" alt="Cottage Garden Jigsaw">
+          <div class="game-card-body">
+            <span class="game-card-badge">6 Paintings</span>
+            <h2 class="game-card-title">Jigsaw Puzzles</h2>
+            <p class="game-card-desc">Tap or swap big pieces to complete 6 pretty paintings.</p>
+          </div>
+        </button>
+
+        <button class="game-card" data-game="cube3d">
+          <img class="game-card-thumb" src="./img/sunflowers.jpg" alt="3D Jigsaw Cube">
+          <div class="game-card-body">
+            <span class="game-card-badge">3D Rotating</span>
+            <h2 class="game-card-title">3D Puzzle Cube</h2>
+            <p class="game-card-desc">Spin a 3D cube with a different painting on all 6 sides!</p>
+          </div>
+        </button>
+
+        <button class="game-card" data-game="mahjong">
+          <div class="game-card-icon-hero" style="background:linear-gradient(135deg,#e6f4ee,#f7eedb);">🀄🌸</div>
+          <div class="game-card-body">
+            <span class="game-card-badge">Large Tiles</span>
+            <h2 class="game-card-title">Cozy Mahjong</h2>
+            <p class="game-card-desc">Match clear floral &amp; nature tiles at your own pace.</p>
+          </div>
+        </button>
+
+        <button class="game-card" data-game="jacks3d">
+          <div class="game-card-icon-hero" style="background:linear-gradient(135deg,#fef3c7,#fde6d2);">🔴⭐</div>
+          <div class="game-card-body">
+            <span class="game-card-badge">3D Touch Game</span>
+            <h2 class="game-card-title">3D Jacks</h2>
+            <p class="game-card-desc">Bounce the red ball &amp; swipe to scoop up golden jacks!</p>
+          </div>
+        </button>
+
+        <button class="game-card" data-game="memory">
+          <img class="game-card-thumb" src="./img/birds.jpg" alt="Garden Memory Match">
+          <div class="game-card-body">
+            <span class="game-card-badge">Relaxing</span>
+            <h2 class="game-card-title">Garden Memory</h2>
+            <p class="game-card-desc">Flip big picture cards to find matching garden pairs.</p>
+          </div>
+        </button>
+
+        <button class="game-card" data-game="wordsearch">
+          <div class="game-card-icon-hero" style="background:linear-gradient(135deg,#e0f2fe,#ede9fe);">🔎📖</div>
+          <div class="game-card-body">
+            <span class="game-card-badge">Large Print</span>
+            <h2 class="game-card-title">Word Search</h2>
+            <p class="game-card-desc">Find cozy flower, bird &amp; ocean words in big letters.</p>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- ACTIVE GAME CONTAINER -->
+    <section id="viewGame" class="hidden"></section>
+  </main>
+
+  <!-- FULL PICTURE PEEK MODAL -->
+  <div id="peekModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <img id="peekImg" src="" alt="Full painting preview">
+      <button id="btnClosePeek" class="big-btn">Close Picture</button>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{
+  "name": "Sunlit Parlor — Cozy Puzzles",
+  "short_name": "Sunlit Parlor",
+  "description": "Calming, large-print Jigsaw Puzzles, 3D Jigsaw Cube, Mahjong, 3D Jacks, Memory Match, and Word Search designed for easy play on iPhone.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fbf7ef",
+  "theme_color": "#234e41",
+  "icons": [
+    {
+      "src": "./img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
