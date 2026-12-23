@@ -1,4 +1,5 @@
 import { sound } from './sound.js';
+import { realCardHTML } from './cardui.js';
 
 const RANKS = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
 
@@ -24,7 +25,7 @@ export function mountSpider(container) {
         <p>Wonderful strategy! Ready for another deal?</p>
       </div>
 
-      <div id="spCols" class="sp-cols"></div>
+      <div class="card-table-felt"><div id="spCols" class="sp-cols"></div></div>
 
       <div class="btn-row" style="margin-top:12px;">
         <button id="spDeal" class="big-btn gold">🃏 Deal Row</button>
@@ -158,7 +159,7 @@ export function mountSpider(container) {
           } else {
             const el = document.createElement('div');
             el.className = `sol-card fc-card ${card.color}`;
-            el.innerHTML = `<span class="sol-rank">${RANKS[card.rank]}${card.sym}</span><span class="sol-big-sym">${card.sym}</span>`;
+            el.innerHTML = realCardHTML(RANKS[card.rank], card.sym);
             el.addEventListener('click', (e) => {
               e.stopPropagation();
               if (autoMoveRun(cIdx, rIdx)) render();

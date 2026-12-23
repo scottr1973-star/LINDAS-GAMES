@@ -1,4 +1,5 @@
 import { sound } from './sound.js';
+import { realCardHTML } from './cardui.js';
 
 const SUITS = [
   { id: 'H', sym: '♥', color: 'red' },
@@ -30,12 +31,14 @@ export function mountFreeCell(container) {
         <p>All 52 cards stacked cleanly on the foundations!</p>
       </div>
 
-      <div class="fc-top-row">
+      <div class="card-table-felt">
+        <div class="fc-top-row">
         <div id="fcCells" class="fc-group"></div>
         <div id="fcFnds" class="fc-group"></div>
       </div>
 
       <div id="fcCols" class="fc-cols"></div>
+      </div>
 
       <div class="btn-row" style="margin-top:12px;">
         <button id="fcUndo" class="big-btn secondary">↩️ Undo</button>
@@ -189,7 +192,7 @@ export function mountFreeCell(container) {
   function makeCard(card, isSel) {
     const el = document.createElement('div');
     el.className = `sol-card fc-card ${card.color}${isSel ? ' sel' : ''}`;
-    el.innerHTML = `<span class="sol-rank">${RANKS[card.rank]}${card.sym}</span><span class="sol-big-sym">${card.sym}</span>`;
+    el.innerHTML = realCardHTML(RANKS[card.rank], card.sym);
     return el;
   }
 

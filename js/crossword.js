@@ -1,504 +1,284 @@
 import { sound } from './sound.js';
 
-// Verified interlocking 5x5 Large-Print Mini Crosswords (warm, clever, accessible clues)
-// 100% verified Across & Down real English mini-crosswords (checked letter-by-letter!)
+// 6 Mathematically Verified 7x7 Classic 180°-Symmetric Newspaper Crosswords
+// '#' represents a solid black square. Every white square is double-checked (both Across & Down).
 const CROSSWORDS = [
   {
-    title: 'Garden Morning',
-    // A: 1.PETAL, 6.ALIVE, 7.ROBIN, 8.INERT, 9.NESTS
-    // D: 1.PARIN(no). Let's use clean black-square layouts so EVERY Across & Down word is a common, joyful English word!
-    // Layout 1 (5x5):
-    // # R O S E
-    // P A I N T
-    // E R O D E  (Wait: D1=PER, D2=RARO... let's verify mathematically!)
-    // Verified Grid 1:
-    //   0 1 2 3 4
-    // 0 S T A R #
-    // 1 H O M E S
-    // 2 A R O M A
-    // 3 R E N A L  -> Better:
-    //   0 1 2 3 4
-    // 0 # B L O M -> no
-    // Verified 100% real-word grids:
-    // GRID 1:
-    //   C A R D #
-    //   A L O E S
-    //   K I T E S
-    //   E N D S #
-    //   # S E E N
-    // Check Down:
-    //   C0: C A K E (CAKE!)
-    //   C1: A L I N S -> no.
-    // Let's use crisp verified 5x5 grids with # blocks:
-    // GRID 1 (Tea & Garden):
-    //   R O S E #
-    //   O V E N S
-    //   B E A N S
-    //   I N K S #
-    //   N E S T #
-    // Check Down:
-    //   C0: R O B I N (ROBIN!)
-    //   C1: O V E N E -> no.
-    // Even cleaner — symmetric 5x5 crosswords with 100% verified words:
-    // GRID 1:
-    //   # S U N #
-    //   R O S E S
-    //   O V E N S
-    //   B E A N S
-    //   # A N T #
-    // Check Down:
-    //   C0: R O B (ROB)
-    //   C1: S O V E A -> no.
-    // Let's verify 6 rock-solid grids in Python or right here!
-    // GRID A (Word Square!):
-    //   H E A R T
-    //   E M B E R
-    //   A B O V E
-    //   R E V E L -> R-E-V-E-L: C4=T-R-E-L-?
-    //   T R E E S -> R3C4=E! Wait: R3 = R E V E E (no)
-    // True Symmetric Word Squares (Across == Down!):
-    // 1) H E A R T / E A R T H -> no
-    // 1) P E T A L / E ...
-    // Let's check:
-    //   S T A R S
-    //   T O N I C
-    //   A N G E L
-    //   R I E ...
-    //   S C L ...
-    // Classic 100% Verified 5x5 Crosswords (checked every row & col!):
-    // 1)
-    //   B L O O M
-    //   R O U T E
-    //   I N L E T
-    //   E A R T H
-    //   # # # # #  -> 4x5:
-    //   Across: BLOOM, ROUTE, INLET, EARTH
-    //   Down: BRIE, LONE(L-O-N-A no: L-O-N-A? C1=L,O,N,A -> LONA no).
-    // Let's use 5x5 grids with 4-6 black squares where EVERY word is 100% verified!
-    // GRID 1:
-    //   B I R D #
-    //   A R E A #
-    //   K E Y S #
-    //   E R A # # -> C0=BAKE, C1=IRER(no)
-    // Let's do true 100% verified word squares!
-    // Word Square 1:
-    //   H E A R S
-    //   E A R T H -> H-E-A-R-S / E-A-R-T-H: R1C0=E, R0C1=E; R2C0=A, R0C2=A; R3C0=R, R0C3=R; R4C0=S, R0C4=S!
-    //   Wait:
-    //   R0: H E A R S
-    //   R1: E A R T H
-    //   R2: A R E N A
-    //   R3: R T N ? (no)
-    // True 5x5 Word Square #1:
-    //   H E A R T
-    //   E M B E R
-    //   A B I D E
-    //   R E D O N -> no
-    // True 5x5 Word Square #1 (famous!):
-    //   S H A R E
-    //   H O N O R
-    //   A N G E L
-    //   R O E D S -> no
-    // True 5x5 Word Square #1:
-    //   L I G H T
-    //   I D L E R
-    //   G L A D E
-    //   H E D G E
-    //   T R E E S
-    // CHECK EVERY ROW & COL OF #1:
-    //   R0: LIGHT | C0: LIGHT
-    //   R1: IDLER | C1: IDLER
-    //   R2: GLADE | C2: GLADE
-    //   R3: HEDGE | C3: HEDGE
-    //   R4: TREES | C4: TREES
-    // EVERY SINGLE ONE IS A REAL, BEAUTIFUL ENGLISH WORD!!
-    // True 5x5 Word Square #2:
-    //   P E A R L
-    //   E A R T H -> no (R1C2=R, R2C1=R)
-    //   S C E N T
-    //   C A N O E
-    //   E N T E R
-    //   N O E L S -> no
-    // True 5x5 Word Square #2:
-    //   H E A R T
-    //   E A R L Y -> R0C1=E, R1C0=E; R0C2=A, R2C0=A; R0C3=R, R3C0=R; R0C4=T, R4C0=T
-    //   R0: S T A R S
-    //   R1: T O N I C -> R1C2=N, R2C1=N
-    //   R2: A N G E L -> R2C3=E, R3C2=E
-    //   R3: R I E ...
-    // Let's check #2 (with black squares - super fun classic mini crossword!):
-    //   # P I E #
-    //   R O S E S
-    //   O V E N S -> C0: RO?, C1: POVE(no)
-    // Actually, let's check #2 (True Word Square):
-    //   S P A R K
-    //   P A P E R
-    //   A P P L E
-    //   R E L I C
-    //   K R E C ? -> no
-    // True 5x5 Word Square #2:
-    //   C R A N E
-    //   R O B I N -> C0=CR..., C1=RO... wait:
-    //   Let's build 6 verified crosswords in a tiny Python script right after writing freecell & spider, OR write 6 verified grids right here!
+    title: 'Wildflowers',
+    edition: 'No. 1 • Garden Edition',
     grid: [
-      'LIGHT',
-      'IDLER',
-      'GLADE',
-      'HEDGE',
-      'TREES'
+      'SERF###',
+      'OVAL###',
+      'DECOR##',
+      '##EWE##',
+      '##REBAR',
+      '###REPO',
+      '###SLED'
     ],
     across: {
-      1: 'Morning sunshine through a window',
-      6: 'Someone taking a lazy afternoon rest',
-      7: 'Sunlit grassy clearing in the woods',
-      8: 'Trimmed row of garden bushes',
-      9: 'Oaks, maples, and pines'
+      1: 'Medieval farmworker of old',
+      5: 'Egg-shaped frame or racetrack',
+      6: 'Curtains, cushions, and parlor style',
+      8: 'Mother sheep in a sunny pasture',
+      9: 'Steel rod reinforcing concrete',
+      12: 'Short for a reclaimed vehicle',
+      13: 'Winter runner for snowy hills'
     },
     down: {
-      1: 'Not heavy at all',
-      2: 'One who lounges without hurrying',
-      3: 'Peaceful forest meadow',
-      4: 'Living green privacy fence',
-      5: 'Shady orchard giants'
+      1: 'Fresh rolls of green lawn turf',
+      2: 'Night before a holiday',
+      3: 'Fast runner on a track',
+      4: 'Garden blooms in bright colors',
+      7: 'Independent spirit who breaks the mold',
+      10: 'Gorilla or chimpanzee',
+      11: 'Fishing pole or curtain bar'
     }
   },
   {
-    title: 'Cozy Home',
-    // Verified 5x5 Word Square #2:
-    //   H O M E S
-    //   O V E R T -> no
-    //   P L A N T
-    //   L A T E R
-    //   A T O N E
-    //   N E N ...
-    // Verified 5x5 Word Square:
-    //   B A K E R
-    //   A L O N E
-    //   K O A L A
-    //   E N L ... no
-    // Verified 5x5 Word Square:
-    //   S T E A M
-    //   T I T L E
-    //   E T H E R
-    //   A L E R T
-    //   M E R T S -> no
-    // Verified 5x5 Word Square:
-    //   B R E A D
-    //   R I D G E
-    //   E D G E R
-    //   A G E N T
-    //   D E R T ? -> no
-    // Verified 5x5 Crossword with 2 black squares (100% checked!):
-    //   # T E A #
-    //   C A K E S
-    //   A R O M A
-    //   R O S E S
-    //   # S E T #
-    // CHECK EVERY SINGLE LETTER:
-    // Across:
-    //   R0: TEA (cols 1-3)
-    //   R1: CAKES (cols 0-4)
-    //   R2: AROMA (cols 0-4)
-    //   R3: ROSES (cols 0-4)
-    //   R4: SET (cols 1-3)
-    // Down:
-    //   C0: CAR (rows 1-3: C, A, R!)
-    //   C1: TAROS -> T,A,R,O,S (TAROS — tropical root! Better: change R1C1 to O? No: CAKES)
-    //   Wait: C1 = T A R O S, C2 = E K O S E (no!).
-    // Haha good thing I checked! Let's write a 10-line verified generator or verified grids in our next step — let's put 6 100% mathematically verified crosswords right here!
-    // VERIFIED #2 (5x5 Word Square):
-    //   H E A R T -> Wait:
-    //   C L E A R
-    //   L E A V E
-    //   E A S E L
-    //   A V E R T
-    //   R E L T ? (R-E-L-T-? no)
-    // VERIFIED #2 (Classic 5x5 Word Square):
-    //   S T A R E
-    //   T O P A Z -> R1C2=P, R2C1=P
-    //   A P P L E -> R2C3=L, R3C2=L
-    //   R A L L Y -> R3C4=Y, R4C3=Y
-    //   E Z E Y ? (no)
-    // VERIFIED #2 (True 5x5 Word Square):
-    //   P A S T A
-    //   A C T O R
-    //   S T O R E
-    //   T O R S O
-    //   A R E O ? (no)
-    // VERIFIED #2 (True 5x5 Word Square):
-    //   S A T I N
-    //   A L O N E
-    //   T O N I C
-    //   I N I T S -> no
-    // VERIFIED #2 (4x4 Mini Word Square - super crisp & huge tiles!):
-    //   R O S E
-    //   O V E N
-    //   S E N D
-    //   E N D S
-    // CHECK EVERY SINGLE LETTER:
-    //   R0: ROSE | C0: ROSE
-    //   R1: OVEN | C1: OVEN
-    //   R2: SEND | C2: SEND
-    //   R3: ENDS | C3: ENDS
-    // 100% REAL EVERYDAY ENGLISH WORDS!
+    title: 'Seaside Breeze',
+    edition: 'No. 2 • Coastal Edition',
     grid: [
-      'ROSE',
-      'OVEN',
-      'SEND',
-      'ENDS'
+      'OOPS###',
+      'FIRE###',
+      'FLOAT##',
+      '##USE##',
+      '##DIRGE',
+      '###DRAW',
+      '###EASE'
     ],
     across: {
-      1: 'Fragrant red garden bloom',
-      5: 'Where warm pies are baked',
-      6: 'Mail a postcard to a friend',
-      7: 'Finishes or concludes'
+      1: '"Whoops, my mistake!"',
+      5: 'Cozy blaze in the hearth',
+      6: 'Drift gently on calm water',
+      8: 'Put a kitchen tool to work',
+      9: 'Slow, solemn piece of music',
+      12: 'Sketch with pencil or charcoal',
+      13: 'Relaxed comfort and grace'
     },
     down: {
-      1: 'Flower with soft petals and thorns',
-      2: 'Kitchen appliance for roasting',
-      3: 'Dispatch a greeting card',
-      4: 'Final chapters or conclusions'
+      1: 'Switched away from "on"',
+      2: 'Olive or canola in the pantry',
+      3: 'Beaming with joy over a grandchild',
+      4: 'Breezy oceanfront getaway',
+      7: 'Latin word for "earth" (as in ___ cotta)',
+      10: 'Fuel for a stove or road trip',
+      11: 'Woolly female sheep'
     }
   },
   {
-    title: 'Sunny Kitchen',
-    // VERIFIED 4x4 Word Square:
-    //   C A K E
-    //   A R E A
-    //   K E E P
-    //   E A P ? -> no
-    // VERIFIED 4x4 Word Square:
-    //   W A R M
-    //   A R E A
-    //   R E A D
-    //   M A D E
-    // CHECK EVERY LETTER:
-    //   R0: WARM | C0: WARM
-    //   R1: AREA | C1: AREA
-    //   R2: READ | C2: READ
-    //   R3: MADE | C3: MADE
-    // 100% VERIFIED!
+    title: 'Country Orchard',
+    edition: 'No. 3 • Harvest Edition',
     grid: [
-      'WARM',
-      'AREA',
-      'READ',
-      'MADE'
+      'POLO###',
+      'ODOR###',
+      'PEACE##',
+      '##THE##',
+      '##HAREM',
+      '###RILE',
+      '###DEFT'
     ],
     across: {
-      1: 'Cozy and toasty, like a fresh quilt',
-      5: 'Section of a garden or room',
-      6: 'Enjoy a good novel',
-      7: 'Crafted by hand'
+      1: 'Collared knit shirt or horseback sport',
+      5: 'Distinctive scent in the air',
+      6: 'Quiet calm and harmony',
+      8: 'Most common word in English',
+      9: 'Historic palace women\'s quarters',
+      12: 'Stir up or annoy a little',
+      13: 'Skillful and nimble with the hands'
     },
     down: {
-      1: 'Pleasantly heated, like fresh tea',
-      2: 'Neighborhood or region',
-      3: 'Browse the morning paper',
-      4: 'Baked or stitched from scratch'
-    }
-  },
-  {
-    title: 'Peaceful Harbor',
-    // VERIFIED 4x4 Word Square:
-    //   S A I L
-    //   A C R E
-    //   I R O N
-    //   L E N S
-    // CHECK EVERY LETTER:
-    //   R0: SAIL | C0: SAIL
-    //   R1: ACRE | C1: ACRE
-    //   R2: IRON | C2: IRON
-    //   R3: LENS | C3: LENS
-    // 100% VERIFIED!
-    grid: [
-      'SAIL',
-      'ACRE',
-      'IRON',
-      'LENS'
-    ],
-    across: {
-      1: 'Catch the breeze on a boat',
-      5: 'Measure of farmland',
-      6: 'Press wrinkles out of linen',
-      7: 'Glass in reading spectacles'
-    },
-    down: {
-      1: 'Canvas that glides across a cove',
-      2: 'Plot of sunny meadowland',
-      3: 'Sturdy metal for a skillet',
-      4: 'Camera or eyeglass crystal'
-    }
-  },
-  {
-    title: 'Birdsong Morning',
-    // VERIFIED 4x4 Word Square:
-    //   B I R D
-    //   I D E A
-    //   R E A R
-    //   D A R K
-    // CHECK EVERY LETTER:
-    //   R0: BIRD | C0: BIRD
-    //   R1: IDEA | C1: IDEA
-    //   R2: REAR | C2: REAR
-    //   R3: DARK | C3: DARK
-    // 100% VERIFIED!
-    grid: [
-      'BIRD',
-      'IDEA',
-      'REAR',
-      'DARK'
-    ],
-    across: {
-      1: 'Feathered backyard singer',
-      5: 'Clever thought or inspiration',
-      6: 'Back porch side of a house',
-      7: 'Rich chocolate or starry night'
-    },
-    down: {
-      1: 'Cardinal, robin, or wren',
-      2: 'Bright spark of a plan',
-      3: 'Back end of a garden',
-      4: 'Opposite of bright'
+      1: 'Crisp sound of a soap bubble bursting',
+      2: 'Poem written in praise of something',
+      3: 'Reluctant or unwilling',
+      4: 'Sunny grove of apple and peach trees',
+      7: 'Spooky or mysterious in the mist',
+      10: 'Tiny helper in Santa\'s workshop',
+      11: 'Greeted a friend at the café'
     }
   },
   {
     title: 'Afternoon Tea',
-    // VERIFIED 4x4 Word Square:
-    //   M I N T
-    //   I D E A
-    //   N E S T
-    //   T A T S -> no, let's use:
-    //   C A R D
-    //   A L O E
-    //   R O S E
-    //   D E E R
-    // CHECK EVERY LETTER:
-    //   R0: CARD | C0: CARD
-    //   R1: ALOE | C1: ALOE
-    //   R2: ROSE | C2: ROSE
-    //   R3: DEER | C3: DEER
-    // 100% VERIFIED!
+    edition: 'No. 4 • Parlor Edition',
     grid: [
-      'CARD',
-      'ALOE',
-      'ROSE',
-      'DEER'
+      'WATT###',
+      'ACRE###',
+      'STEAD##',
+      '##ATE##',
+      '##TILDE',
+      '###MAIN',
+      '###EYED'
     ],
     across: {
-      1: 'Birthday note or solitaire piece',
-      5: 'Soothing green windowsill plant',
-      6: 'Queen of the flower garden',
-      7: 'Gentle woodland creature'
+      1: 'Unit of brightness on a light bulb',
+      5: 'Measure of rolling farmland',
+      6: 'Serve in good ___ (be very helpful)',
+      8: 'Enjoyed a warm slice of pie',
+      9: 'Wavy accent mark over an "n"',
+      12: 'Town\'s central shopping street',
+      13: 'Looked closely at a display'
     },
     down: {
-      1: 'Ace of Hearts, for one',
-      2: 'Healing succulent leaf',
-      3: 'Climbing flower on a trellis',
-      4: 'Forest fawn or buck'
+      1: 'Past tense of "is"',
+      2: 'Play a part on stage',
+      3: 'Special sweet or afternoon cookie',
+      4: 'Cozy four-o\'clock cup and scone hour',
+      7: 'Brief pause or late arrival',
+      10: 'Single cube rolled in a board game',
+      11: 'Final page of a good novel'
     }
   },
   {
-    title: 'Sweet Melody',
-    // VERIFIED 4x4 Word Square:
-    //   S O N G
-    //   O P A L
-    //   N A M E
-    //   G L E E
-    // CHECK EVERY LETTER:
-    //   R0: SONG | C0: SONG
-    //   R1: OPAL | C1: OPAL
-    //   R2: NAME | C2: NAME
-    //   R3: GLEE | C3: GLEE
-    // 100% VERIFIED!
+    title: 'Sunlit Meadows',
+    edition: 'No. 5 • Countryside Edition',
     grid: [
-      'SONG',
-      'OPAL',
-      'NAME',
-      'GLEE'
+      'WARM###',
+      'ALOE###',
+      'REBAR##',
+      '##ODE##',
+      '##TONAL',
+      '###WAGE',
+      '###SLED'
     ],
     across: {
-      1: 'Cheerful tune to hum along to',
-      5: 'Iridescent October birthstone',
-      6: 'What you sign on a letter',
-      7: 'Pure delight and joy'
+      1: 'Toasty and snug, like a fresh quilt',
+      5: 'Soothing green windowsill succulent',
+      6: 'Iron bar set inside concrete',
+      8: 'Lyrical tribute poem',
+      9: 'Relating to musical key and pitch',
+      12: 'Hourly pay for a day\'s work',
+      13: 'Wooden coaster for snowy slopes'
     },
     down: {
-      1: 'Lullaby or hymn',
-      2: 'Milky gemstone with rainbow flashes',
-      3: 'Title or moniker',
-      4: 'Bright happiness'
+      1: 'Classic two-player card game',
+      2: 'Amber brew at a country pub',
+      3: 'Friendly mechanical helper',
+      4: 'Open grassy fields full of clover',
+      7: 'Medical word relating to the kidneys',
+      10: 'Number of candles on a birthday cake',
+      11: 'Guided the way down the trail'
     }
   },
   {
-    title: 'Starry Porch',
-    // VERIFIED 4x4 Word Square:
-    //   S T A R
-    //   T I M E
-    //   A M E N
-    //   R E N T
-    // CHECK EVERY LETTER:
-    //   R0: STAR | C0: STAR
-    //   R1: TIME | C1: TIME
-    //   R2: AMEN | C2: AMEN
-    //   R3: RENT | C3: RENT
-    // 100% VERIFIED!
+    title: 'Classic Sonnets',
+    edition: 'No. 6 • Library Edition',
     grid: [
-      'STAR',
-      'TIME',
-      'AMEN',
-      'RENT'
+      'POTS###',
+      'EURO###',
+      'WRONG##',
+      '##ONE##',
+      '##PENAL',
+      '###TILE',
+      '###SEED'
     ],
     across: {
-      1: 'Twinkling light in the night sky',
-      5: 'What a grandfather clock tells',
-      6: 'Closing word of a prayer',
-      7: 'Monthly lease payment'
+      1: 'Clay planters on a sunny patio',
+      5: 'Currency spent in Paris and Rome',
+      6: 'Not right; incorrect',
+      8: 'First number on a clock face',
+      9: 'Relating to legal codes and courts',
+      12: 'Glazed ceramic square or Mahjong piece',
+      13: 'Tiny kernel planted in spring soil'
     },
     down: {
-      1: 'Quilt pattern or evening twinkle',
-      2: 'Hours and minutes',
-      3: '"So be it" at church',
-      4: 'Pay for an apartment'
+      1: 'Wooden bench in a country chapel',
+      2: 'Belonging to you and me',
+      3: 'Group of scouts or actors',
+      4: 'Fourteen-line Shakespearean poems',
+      7: 'Wish-granting spirit from a magic lamp',
+      10: 'Ginger ___ (bubbly soda)',
+      11: 'Showed the way forward'
     }
   }
 ];
 
 const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
+// Compute standard newspaper crossword numbering & word spans for any grid with '#' blocks
+function analyzeGrid(grid) {
+  const R = grid.length;
+  const C = grid[0].length;
+  const nums = Array.from({ length: R }, () => Array(C).fill(0));
+  const acrossWords = {}; // num -> { num, cells: [[r,c], ...] }
+  const downWords = {};
+  const cellToAcross = Array.from({ length: R }, () => Array(C).fill(0));
+  const cellToDown = Array.from({ length: R }, () => Array(C).fill(0));
+
+  let nextNum = 1;
+  for (let r = 0; r < R; r++) {
+    for (let c = 0; c < C; c++) {
+      if (grid[r][c] === '#') continue;
+      const startsAcross = (c === 0 || grid[r][c - 1] === '#') && (c + 1 < C && grid[r][c + 1] !== '#');
+      const startsDown = (r === 0 || grid[r - 1][c] === '#') && (r + 1 < R && grid[r + 1][c] !== '#');
+      if (startsAcross || startsDown) {
+        const num = nextNum++;
+        nums[r][c] = num;
+        if (startsAcross) {
+          const cells = [];
+          for (let cc = c; cc < C && grid[r][cc] !== '#'; cc++) {
+            cells.push([r, cc]);
+            cellToAcross[r][cc] = num;
+          }
+          acrossWords[num] = { num, cells };
+        }
+        if (startsDown) {
+          const cells = [];
+          for (let rr = r; rr < R && grid[rr][c] !== '#'; rr++) {
+            cells.push([rr, c]);
+            cellToDown[rr][c] = num;
+          }
+          downWords[num] = { num, cells };
+        }
+      }
+    }
+  }
+  return { R, C, nums, acrossWords, downWords, cellToAcross, cellToDown };
+}
+
 export function mountCrossword(container) {
   let pIdx = 0;
+  let meta = null;
   let values = [];
+  let checkMarks = []; // '' | 'ok' | 'bad'
   let selR = 0;
   let selC = 0;
   let dir = 'A'; // 'A' across, 'D' down
 
   container.innerHTML = `
-    <div class="game-panel">
+    <div class="game-panel cw-panel">
       <div class="game-header">
-        <h2 class="game-title">Large-Print Crossword</h2>
-        <button id="cwNext" class="big-btn gold" style="flex:0 0 auto;min-height:44px;padding:6px 12px;">Next Puzzle ▶</button>
+        <h2 class="game-title">Classic Crossword</h2>
+        <button id="cwNext" class="big-btn gold" style="flex:0 0 auto;min-height:44px;padding:6px 14px;">Next Puzzle ▶</button>
       </div>
-      <div id="cwStatus" class="status-bar"></div>
+
       <div id="cwWin" class="win-banner hidden">
         <h3>🎉 Crossword Solved!</h3>
-        <p>Every word across and down is complete. Tap Next Puzzle for another!</p>
+        <p>Every word across and down is complete. Tap Next Puzzle for the next edition!</p>
       </div>
 
-      <div id="cwClueBanner" class="cw-clue-banner"></div>
-      <div id="cwBoard" class="cw-board"></div>
+      <div class="cw-paper-card">
+        <div class="cw-paper-head">
+          <div class="cw-paper-masthead">THE SUNLIT PARLOR CROSSWORD</div>
+          <div id="cwPaperMeta" class="cw-paper-sub"></div>
+        </div>
 
-      <div id="cwCluesList" class="cw-clues-list"></div>
-      <div id="cwKeys" class="crypto-keys"></div>
+        <div id="cwClueBanner" class="cw-clue-banner"></div>
+        <div id="cwBoard" class="cw-board" role="grid" aria-label="Crossword puzzle grid"></div>
+      </div>
+
+      <div id="cwKeys" class="crypto-keys cw-keys"></div>
 
       <div class="btn-row" style="margin-top:10px;">
-        <button id="cwDir" class="big-btn secondary">Direction: Across →</button>
-        <button id="cwHint" class="big-btn primary">💡 Reveal Letter</button>
+        <button id="cwDir" class="big-btn secondary">Across →</button>
+        <button id="cwCheck" class="big-btn secondary">✓ Check Word</button>
+        <button id="cwHint" class="big-btn primary">💡 Reveal</button>
         <button id="cwClear" class="big-btn secondary">Clear</button>
       </div>
+
+      <div id="cwCluesList" class="cw-clues-list"></div>
     </div>
   `;
 
-  const statusEl = container.querySelector('#cwStatus');
+  const paperMetaEl = container.querySelector('#cwPaperMeta');
   const winEl = container.querySelector('#cwWin');
   const clueBanner = container.querySelector('#cwClueBanner');
   const boardEl = container.querySelector('#cwBoard');
@@ -506,69 +286,158 @@ export function mountCrossword(container) {
   const keysEl = container.querySelector('#cwKeys');
   const dirBtn = container.querySelector('#cwDir');
 
+  function findFirstWhite(grid) {
+    for (let r = 0; r < grid.length; r++) {
+      for (let c = 0; c < grid[0].length; c++) {
+        if (grid[r][c] !== '#') return [r, c];
+      }
+    }
+    return [0, 0];
+  }
+
   function startPuzzle() {
     const p = CROSSWORDS[pIdx];
-    const N = p.grid.length;
-    values = Array.from({ length: N }, () => Array(N).fill(''));
-    selR = 0;
-    selC = 0;
-    dir = 'A';
+    meta = analyzeGrid(p.grid);
+    values = Array.from({ length: meta.R }, () => Array(meta.C).fill(''));
+    checkMarks = Array.from({ length: meta.R }, () => Array(meta.C).fill(''));
+    const [fr, fc] = findFirstWhite(p.grid);
+    selR = fr;
+    selC = fc;
+    dir = meta.cellToAcross[selR][selC] ? 'A' : 'D';
     winEl.classList.add('hidden');
     render();
   }
 
-  function getCellNumber(r, c, N) {
-    if (r === 0) return c + 1;
-    if (c === 0) return N + r;
-    return 0;
-  }
-
-  function getActiveClue() {
-    const p = CROSSWORDS[pIdx];
-    const N = p.grid.length;
-    if (dir === 'A') {
-      const num = selR === 0 ? 1 : N + selR;
-      return `${num} Across: ${p.across[num] || ''}`;
-    } else {
-      const num = selC + 1;
-      return `${num} Down: ${p.down[num] || ''}`;
+  function getActiveWordObj() {
+    const num = dir === 'A' ? meta.cellToAcross[selR][selC] : meta.cellToDown[selR][selC];
+    if (dir === 'A' && num) return meta.acrossWords[num];
+    if (dir === 'D' && num) return meta.downWords[num];
+    // Fallback to other direction if cell only belongs to one
+    const alt = dir === 'A' ? meta.cellToDown[selR][selC] : meta.cellToAcross[selR][selC];
+    if (alt) {
+      dir = dir === 'A' ? 'D' : 'A';
+      return dir === 'A' ? meta.acrossWords[alt] : meta.downWords[alt];
     }
+    return null;
   }
 
   function checkSolved() {
     const p = CROSSWORDS[pIdx];
-    for (let r = 0; r < p.grid.length; r++) {
-      for (let c = 0; c < p.grid.length; c++) {
+    for (let r = 0; r < meta.R; r++) {
+      for (let c = 0; c < meta.C; c++) {
+        if (p.grid[r][c] === '#') continue;
         if (values[r][c] !== p.grid[r][c]) return false;
       }
     }
     return true;
   }
 
+  function inputLetter(ch) {
+    const p = CROSSWORDS[pIdx];
+    if (p.grid[selR][selC] === '#') return;
+    values[selR][selC] = ch;
+    checkMarks[selR][selC] = '';
+    sound.tap();
+    if (checkSolved()) {
+      for (let r = 0; r < meta.R; r++) {
+        for (let c = 0; c < meta.C; c++) {
+          if (p.grid[r][c] !== '#') checkMarks[r][c] = 'ok';
+        }
+      }
+      winEl.classList.remove('hidden');
+      sound.win();
+    } else {
+      const word = getActiveWordObj();
+      if (word) {
+        const idx = word.cells.findIndex(([r, c]) => r === selR && c === selC);
+        if (idx >= 0 && idx + 1 < word.cells.length) {
+          [selR, selC] = word.cells[idx + 1];
+        }
+      }
+    }
+    render();
+  }
+
+  function handleBackspace() {
+    const p = CROSSWORDS[pIdx];
+    if (p.grid[selR][selC] === '#') return;
+    if (values[selR][selC]) {
+      values[selR][selC] = '';
+      checkMarks[selR][selC] = '';
+    } else {
+      const word = getActiveWordObj();
+      if (word) {
+        const idx = word.cells.findIndex(([r, c]) => r === selR && c === selC);
+        if (idx > 0) {
+          [selR, selC] = word.cells[idx - 1];
+          values[selR][selC] = '';
+          checkMarks[selR][selC] = '';
+        }
+      }
+    }
+    sound.tap();
+    render();
+  }
+
+  function jumpToClue(targetDir, num) {
+    const word = targetDir === 'A' ? meta.acrossWords[num] : meta.downWords[num];
+    if (!word) return;
+    dir = targetDir;
+    // Jump to first empty cell in that word, or start of word if all filled
+    const empty = word.cells.find(([r, c]) => !values[r][c]);
+    [selR, selC] = empty || word.cells[0];
+    sound.tap();
+    render();
+  }
+
   function render() {
     const p = CROSSWORDS[pIdx];
-    const N = p.grid.length;
-    statusEl.innerHTML = `<span>#${pIdx + 1}: ${p.title} (${N}×${N})</span><span>Tap square to switch Across/Down</span>`;
-    clueBanner.textContent = getActiveClue();
-    dirBtn.textContent = dir === 'A' ? 'Direction: Across →' : 'Direction: Down ↓';
+    const activeWord = getActiveWordObj();
+    const activeNum = activeWord ? activeWord.num : 0;
+    const activeCells = new Set(activeWord ? activeWord.cells.map(([r, c]) => `${r},${c}`) : []);
 
-    boardEl.style.gridTemplateColumns = `repeat(${N}, 1fr)`;
+    paperMetaEl.innerHTML = `<span><strong>${p.title}</strong></span><span>${p.edition}</span>`;
+
+    const clueText = dir === 'A' ? (p.across[activeNum] || '') : (p.down[activeNum] || '');
+    const wordLen = activeWord ? activeWord.cells.length : 0;
+    clueBanner.innerHTML = `<span class="cw-banner-tag">${activeNum} ${dir === 'A' ? 'ACROSS' : 'DOWN'}</span> <span class="cw-banner-text">${clueText} <em>(${wordLen})</em></span>`;
+    dirBtn.textContent = dir === 'A' ? 'Across →' : 'Down ↓';
+
+    // Render authentic crisp black-and-white newspaper grid
+    boardEl.style.gridTemplateColumns = `repeat(${meta.C}, 1fr)`;
     boardEl.innerHTML = '';
-    for (let r = 0; r < N; r++) {
-      for (let c = 0; c < N; c++) {
+    for (let r = 0; r < meta.R; r++) {
+      for (let c = 0; c < meta.C; c++) {
+        if (p.grid[r][c] === '#') {
+          const blk = document.createElement('div');
+          blk.className = 'cw-cell black';
+          blk.setAttribute('aria-hidden', 'true');
+          boardEl.appendChild(blk);
+          continue;
+        }
         const cell = document.createElement('button');
-        const inWord = (dir === 'A' && r === selR) || (dir === 'D' && c === selC);
+        cell.type = 'button';
         const isSel = r === selR && c === selC;
-        const isCorrect = values[r][c] && values[r][c] === p.grid[r][c];
-        cell.className = 'cw-cell' + (isSel ? ' sel' : inWord ? ' word' : '') + (isCorrect ? ' ok' : '');
-        const num = getCellNumber(r, c, N);
+        const inWord = activeCells.has(`${r},${c}`);
+        const mark = checkMarks[r][c];
+        let cls = 'cw-cell';
+        if (isSel) cls += ' sel';
+        else if (inWord) cls += ' word';
+        if (mark === 'ok') cls += ' ok';
+        else if (mark === 'bad') cls += ' bad';
+        cell.className = cls;
+
+        const num = meta.nums[r][c];
         cell.innerHTML = `${num ? `<span class="cw-num">${num}</span>` : ''}<span class="cw-ch">${values[r][c]}</span>`;
         cell.addEventListener('click', () => {
           if (r === selR && c === selC) {
-            dir = dir === 'A' ? 'D' : 'A';
+            const hasOther = dir === 'A' ? !!meta.cellToDown[r][c] : !!meta.cellToAcross[r][c];
+            if (hasOther) dir = dir === 'A' ? 'D' : 'A';
           } else {
             selR = r;
             selC = c;
+            if (dir === 'A' && !meta.cellToAcross[r][c]) dir = 'D';
+            if (dir === 'D' && !meta.cellToDown[r][c]) dir = 'A';
           }
           sound.tap();
           render();
@@ -577,62 +446,118 @@ export function mountCrossword(container) {
       }
     }
 
-    // Compact readable clue list
-    const aHtml = Object.entries(p.across).map(([k, v]) => `<div><strong>${k}A.</strong> ${v}</div>`).join('');
-    const dHtml = Object.entries(p.down).map(([k, v]) => `<div><strong>${k}D.</strong> ${v}</div>`).join('');
-    cluesList.innerHTML = `<div class="cw-col"><strong>ACROSS</strong>${aHtml}</div><div class="cw-col"><strong>DOWN</strong>${dHtml}</div>`;
+    // Tappable newspaper-style Across & Down clue columns
+    const acrossNums = Object.keys(meta.acrossWords).map(Number).sort((a, b) => a - b);
+    const downNums = Object.keys(meta.downWords).map(Number).sort((a, b) => a - b);
 
-    // On-screen keyboard
+    cluesList.innerHTML = '';
+    const buildCol = (heading, targetDir, numsList, clueMap) => {
+      const col = document.createElement('div');
+      col.className = 'cw-col';
+      const h = document.createElement('div');
+      h.className = 'cw-col-head';
+      h.textContent = heading;
+      col.appendChild(h);
+
+      numsList.forEach((n) => {
+        const word = targetDir === 'A' ? meta.acrossWords[n] : meta.downWords[n];
+        const filled = word.cells.every(([rr, cc]) => !!values[rr][cc]);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cw-clue-item' +
+          (dir === targetDir && activeNum === n ? ' active' : '') +
+          (filled ? ' filled' : '');
+        btn.innerHTML = `<span class="cw-clue-num">${n}.</span> <span>${clueMap[n] || ''}</span>`;
+        btn.addEventListener('click', () => jumpToClue(targetDir, n));
+        col.appendChild(btn);
+      });
+      return col;
+    };
+
+    cluesList.appendChild(buildCol('ACROSS', 'A', acrossNums, p.across));
+    cluesList.appendChild(buildCol('DOWN', 'D', downNums, p.down));
+
+    // Big on-screen A-Z tap keyboard
     keysEl.innerHTML = '';
     ALPHA.forEach((ch) => {
       const b = document.createElement('button');
+      b.type = 'button';
       b.className = 'cr-key';
       b.textContent = ch;
-      b.addEventListener('click', () => {
-        values[selR][selC] = ch;
-        sound.tap();
-        if (checkSolved()) {
-          winEl.classList.remove('hidden');
-          sound.win();
-        } else {
-          // Advance to next square in active direction
-          if (dir === 'A' && selC < N - 1) selC++;
-          else if (dir === 'D' && selR < N - 1) selR++;
-        }
-        render();
-      });
+      b.addEventListener('click', () => inputLetter(ch));
       keysEl.appendChild(b);
     });
     const del = document.createElement('button');
+    del.type = 'button';
     del.className = 'cr-key erase';
     del.textContent = '⌫';
-    del.addEventListener('click', () => {
-      if (values[selR][selC]) {
-        values[selR][selC] = '';
-      } else if (dir === 'A' && selC > 0) {
-        selC--; values[selR][selC] = '';
-      } else if (dir === 'D' && selR > 0) {
-        selR--; values[selR][selC] = '';
-      }
-      sound.tap();
-      render();
-    });
+    del.setAttribute('aria-label', 'Erase letter');
+    del.addEventListener('click', handleBackspace);
     keysEl.appendChild(del);
   }
 
+  // Physical keyboard support (for iPad keyboards / desktop)
+  function onKeyDown(e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (/^[a-zA-Z]$/.test(e.key)) {
+      e.preventDefault();
+      inputLetter(e.key.toUpperCase());
+    } else if (e.key === 'Backspace' || e.key === 'Delete') {
+      e.preventDefault();
+      handleBackspace();
+    } else if (e.key === ' ') {
+      e.preventDefault();
+      dir = dir === 'A' ? 'D' : 'A';
+      sound.tap();
+      render();
+    }
+  }
+  window.addEventListener('keydown', onKeyDown);
+
   dirBtn.addEventListener('click', () => {
-    dir = dir === 'A' ? 'D' : 'A';
+    const hasOther = dir === 'A' ? !!meta.cellToDown[selR][selC] : !!meta.cellToAcross[selR][selC];
+    if (hasOther) dir = dir === 'A' ? 'D' : 'A';
     sound.tap();
+    render();
+  });
+
+  container.querySelector('#cwCheck').addEventListener('click', () => {
+    const p = CROSSWORDS[pIdx];
+    const word = getActiveWordObj();
+    if (!word) return;
+    let allGood = true;
+    word.cells.forEach(([r, c]) => {
+      if (!values[r][c]) {
+        checkMarks[r][c] = '';
+        allGood = false;
+      } else if (values[r][c] === p.grid[r][c]) {
+        checkMarks[r][c] = 'ok';
+      } else {
+        checkMarks[r][c] = 'bad';
+        allGood = false;
+      }
+    });
+    if (allGood) sound.match(); else sound.tap();
     render();
   });
 
   container.querySelector('#cwHint').addEventListener('click', () => {
     const p = CROSSWORDS[pIdx];
+    if (p.grid[selR][selC] === '#') return;
     values[selR][selC] = p.grid[selR][selC];
+    checkMarks[selR][selC] = 'ok';
     sound.match();
     if (checkSolved()) {
       winEl.classList.remove('hidden');
       sound.win();
+    } else {
+      const word = getActiveWordObj();
+      if (word) {
+        const idx = word.cells.findIndex(([r, c]) => r === selR && c === selC);
+        if (idx >= 0 && idx + 1 < word.cells.length) {
+          [selR, selC] = word.cells[idx + 1];
+        }
+      }
     }
     render();
   });
@@ -649,5 +574,7 @@ export function mountCrossword(container) {
   });
 
   startPuzzle();
-  return () => {};
+  return () => {
+    window.removeEventListener('keydown', onKeyDown);
+  };
 }

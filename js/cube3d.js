@@ -3,24 +3,29 @@ import { sound, PAINTINGS } from './sound.js';
 
 // 6 faces of the 3D cube, each holding its own 3x3 jigsaw puzzle!
 const FACE_CONFIGS = [
-  { name: 'Cottage',     rotX: 0,            rotY: 0,            normal: [0, 0, 1],  right: [1, 0, 0],  up: [0, 1, 0] },
-  { name: 'Songbirds',   rotX: 0,            rotY: -Math.PI / 2, normal: [1, 0, 0],  right: [0, 0, -1], up: [0, 1, 0] },
-  { name: 'Lighthouse',  rotX: 0,            rotY: Math.PI,      normal: [0, 0, -1], right: [-1, 0, 0], up: [0, 1, 0] },
-  { name: 'Tabby Cat',   rotX: 0,            rotY: Math.PI / 2,  normal: [-1, 0, 0], right: [0, 0, 1],  up: [0, 1, 0] },
-  { name: 'Butterflies', rotX: Math.PI / 2,  rotY: 0,            normal: [0, 1, 0],  right: [1, 0, 0],  up: [0, 0, -1] },
-  { name: 'Sunflowers',  rotX: -Math.PI / 2, rotY: 0,            normal: [0, -1, 0], right: [1, 0, 0],  up: [0, 0, 1] }
+  { rotX: 0,            rotY: 0,            normal: [0, 0, 1],  right: [1, 0, 0],  up: [0, 1, 0] },
+  { rotX: 0,            rotY: -Math.PI / 2, normal: [1, 0, 0],  right: [0, 0, -1], up: [0, 1, 0] },
+  { rotX: 0,            rotY: Math.PI,      normal: [0, 0, -1], right: [-1, 0, 0], up: [0, 1, 0] },
+  { rotX: 0,            rotY: Math.PI / 2,  normal: [-1, 0, 0], right: [0, 0, 1],  up: [0, 1, 0] },
+  { rotX: Math.PI / 2,  rotY: 0,            normal: [0, 1, 0],  right: [1, 0, 0],  up: [0, 0, -1] },
+  { rotX: -Math.PI / 2, rotY: 0,            normal: [0, -1, 0], right: [1, 0, 0],  up: [0, 0, 1] }
 ];
+
+function shortTitle(title) {
+  return title.split(' ').slice(0, 2).join(' ');
+}
 
 export function mountCube3D(container, { openPeek }) {
   const GRID = 3;
   let activeFace = 0;
+  let activeSet = 'set1'; // 'set1' | 'set2' | 'mix'
+  let facePaintingIds = [0, 1, 2, 3, 4, 5];
   let selectedSlot = null;
   let hintSlots = [];
   let rafId = null;
   let destroyed = false;
 
-  // Per-face 3x3 puzzle orders
-  const faceOrders = FACE_CONFIGS.map(() => {
+  function makeShuffledOrder() {
     const arr = Array.from({ length: 9 }, (_, i) => i);
     for (let i = 8; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -28,7 +33,13 @@ export function mountCube3D(container, { openPeek }) {
     }
     if (arr.every((v, i) => v === i)) [arr[0], arr[1]] = [arr[1], arr[0]];
     return arr;
-  });
+  }
+
+  let faceOrders = FACE_CONFIGS.map(() => makeShuffledOrder());
+
+  function getFacePainting(fIdx) {
+    return PAINTINGS[facePaintingIds[fIdx] % PAINTINGS.length];
+  }
 
   function isFaceSolved(f) {
     return faceOrders[f].every((v, i) => v === i);
@@ -42,9 +53,15 @@ export function mountCube3D(container, { openPeek }) {
     <div class="game-panel">
       <div class="game-header">
         <h2 class="game-title">3D Puzzle Cube</h2>
-        <button id="c3Peek" class="big-btn secondary" style="flex:0 0 auto;min-height:44px;padding:6px 12px;">👁️ Peek</button>
+        <button id="c3Peek" class="big-btn secondary" style="flex:0 0 auto;min-height:42px;padding:6px 12px;">👁️ Peek</button>
       </div>
-      <p class="game-tip">Drag to spin the 3D cube! Tap two pieces on any side to swap them.</p>
+      <p class="game-tip">Drag to spin the 3D cube! Tap two pieces on any side to swap them. Choose from all 12 paintings below.</p>
+
+      <div class="chip-row" id="c3SetRow">
+        <button class="chip active" data-set="set1">🌿 Garden &amp; Coast (1–6)</button>
+        <button class="chip" data-set="set2">🌅 Venice &amp; Autumn (7–12)</button>
+        <button class="chip" data-set="mix">🎲 Random 6 Mix</button>
+      </div>
 
       <div id="c3Status" class="status-bar"></div>
       <div id="c3Win" class="win-banner hidden">
@@ -69,6 +86,7 @@ export function mountCube3D(container, { openPeek }) {
   const pillsEl = container.querySelector('#c3FacePills');
   const winEl = container.querySelector('#c3Win');
   const winTextEl = container.querySelector('#c3WinText');
+  const setRow = container.querySelector('#c3SetRow');
 
   // Three.js scene setup
   const scene = new THREE.Scene();
@@ -80,26 +98,23 @@ export function mountCube3D(container, { openPeek }) {
   renderer.setSize(wrap.clientWidth, wrap.clientHeight);
   wrap.appendChild(renderer.domElement);
 
-  const amb = new THREE.AmbientLight(0xffffff, 0.95);
+  const amb = new THREE.AmbientLight(0xffffff, 1.0);
   scene.add(amb);
-  const dir = new THREE.DirectionalLight(0xfff7e6, 0.55);
+  const dir = new THREE.DirectionalLight(0xfff7e6, 0.65);
   dir.position.set(4, 6, 7);
   scene.add(dir);
 
   const cubeGroup = new THREE.Group();
   scene.add(cubeGroup);
 
-  // Warm wooden inner cube core
+  // Polished walnut wooden inner cube core
   const coreGeo = new THREE.BoxGeometry(2.38, 2.38, 2.38);
-  const coreMat = new THREE.MeshStandardMaterial({ color: 0x5c4028, roughness: 0.72, metalness: 0.08 });
+  const coreMat = new THREE.MeshStandardMaterial({ color: 0x4f3520, roughness: 0.58, metalness: 0.10 });
   cubeGroup.add(new THREE.Mesh(coreGeo, coreMat));
 
-  // Load 6 painting textures
-  const loader = new THREE.TextureLoader();
   const faceImages = [];
-  const tileMeshes = []; // all 54 tiles (6 faces x 9 tiles)
+  const tileMeshes = [];
 
-  // Build 9 tile meshes per face
   const tileSize = 0.73;
   const tileGap = 0.78;
   const faceDist = 1.21;
@@ -114,7 +129,7 @@ export function mountCube3D(container, { openPeek }) {
     const sw = img.width / GRID;
     const sh = img.height / GRID;
     ctx.drawImage(img, c * sw, r * sh, sw, sh, 0, 0, 256, 256);
-    ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+    ctx.strokeStyle = 'rgba(255,255,255,0.72)';
     ctx.lineWidth = 6;
     ctx.strokeRect(3, 3, 250, 250);
     const tex = new THREE.CanvasTexture(cv);
@@ -137,7 +152,7 @@ export function mountCube3D(container, { openPeek }) {
       const dy = (1 - r) * tileGap;
 
       const geo = new THREE.BoxGeometry(tileSize, tileSize, 0.08);
-      const mat = new THREE.MeshStandardMaterial({ color: 0xf4ece0, roughness: 0.45, metalness: 0.04 });
+      const mat = new THREE.MeshStandardMaterial({ color: 0xf4ece0, roughness: 0.42, metalness: 0.05 });
       const mesh = new THREE.Mesh(geo, mat);
 
       const pos = new THREE.Vector3()
@@ -153,14 +168,6 @@ export function mountCube3D(container, { openPeek }) {
       tiles.push(mesh);
       tileMeshes.push(mesh);
     }
-
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => {
-      faceImages[fIdx] = img;
-      refreshFaceTextures(fIdx);
-    };
-    img.src = PAINTINGS[fIdx].src;
     cfg.tiles = tiles;
   });
 
@@ -177,6 +184,45 @@ export function mountCube3D(container, { openPeek }) {
       if (oldTex) oldTex.dispose();
     });
   }
+
+  function loadCubeSet(setId) {
+    activeSet = setId;
+    if (setId === 'set1') {
+      facePaintingIds = [0, 1, 2, 3, 4, 5];
+    } else if (setId === 'set2') {
+      facePaintingIds = [6, 7, 8, 9, 10, 11];
+    } else {
+      const pool = PAINTINGS.map((_, idx) => idx);
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      facePaintingIds = pool.slice(0, 6);
+    }
+    faceOrders = FACE_CONFIGS.map(() => makeShuffledOrder());
+    selectedSlot = null;
+    hintSlots = [];
+    setRow.querySelectorAll('.chip').forEach((b) => b.classList.toggle('active', b.dataset.set === setId));
+
+    FACE_CONFIGS.forEach((_, fIdx) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        if (destroyed) return;
+        faceImages[fIdx] = img;
+        refreshFaceTextures(fIdx);
+      };
+      img.src = getFacePainting(fIdx).src;
+    });
+    updateUI();
+  }
+
+  setRow.querySelectorAll('.chip').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      sound.tap();
+      loadCubeSet(btn.dataset.set);
+    });
+  });
 
   let targetRotX = FACE_CONFIGS[0].rotX;
   let targetRotY = FACE_CONFIGS[0].rotY;
@@ -195,20 +241,21 @@ export function mountCube3D(container, { openPeek }) {
   function updateUI() {
     const solvedCount = countSolvedFaces();
     const placed = faceOrders[activeFace].filter((v, i) => v === i).length;
-    statusEl.innerHTML = `<span>Side: ${PAINTINGS[activeFace].title}</span><span>${placed}/9 • ${solvedCount}/6 Sides</span>`;
+    const curPainting = getFacePainting(activeFace);
+    statusEl.innerHTML = `<span>Side: ${curPainting.title}</span><span>${placed}/9 • ${solvedCount}/6 Sides</span>`;
 
     if (isFaceSolved(activeFace)) {
       winEl.classList.remove('hidden');
       winTextEl.textContent = solvedCount === 6
         ? 'Amazing! You solved ALL 6 sides of the 3D Cube!'
-        : `You solved ${PAINTINGS[activeFace].title}! Tap another side below to keep playing.`;
+        : `You solved ${curPainting.title}! Tap another side below to keep playing.`;
     } else {
       winEl.classList.add('hidden');
     }
 
-    pillsEl.innerHTML = FACE_CONFIGS.map((cfg, i) => `
+    pillsEl.innerHTML = FACE_CONFIGS.map((_, i) => `
       <button class="face-pill ${i === activeFace ? 'active' : ''} ${isFaceSolved(i) ? 'solved' : ''}" data-face="${i}">
-        ${isFaceSolved(i) ? '✓ ' : ''}${cfg.name}
+        ${isFaceSolved(i) ? '✓ ' : ''}${shortTitle(getFacePainting(i).title)}
       </button>
     `).join('');
 
@@ -300,7 +347,7 @@ export function mountCube3D(container, { openPeek }) {
   });
   container.querySelector('#c3Peek').addEventListener('click', () => {
     sound.tap();
-    openPeek(PAINTINGS[activeFace].src);
+    openPeek(getFacePainting(activeFace).src);
   });
   container.querySelector('#c3Hint').addEventListener('click', () => {
     if (isFaceSolved(activeFace)) return;
@@ -331,7 +378,6 @@ export function mountCube3D(container, { openPeek }) {
     cubeGroup.rotation.x = curRotX;
     cubeGroup.rotation.y = curRotY;
 
-    // Gentle pop-out for selected or hinted tiles
     tileMeshes.forEach((m) => {
       const { face, slot, basePos, normal } = m.userData;
       let pop = 0;
@@ -350,7 +396,7 @@ export function mountCube3D(container, { openPeek }) {
     renderer.render(scene, camera);
   }
 
-  updateUI();
+  loadCubeSet('set1');
   animate();
 
   return () => {

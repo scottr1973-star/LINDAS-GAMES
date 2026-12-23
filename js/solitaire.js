@@ -1,4 +1,5 @@
 import { sound } from './sound.js';
+import { realCardHTML } from './cardui.js';
 
 const SUITS = [
   { id: 'H', sym: '♥', color: 'red' },
@@ -32,7 +33,8 @@ export function mountSolitaire(container) {
         <p>All four foundations complete! Tap New Deal for another game.</p>
       </div>
 
-      <div class="sol-top-row">
+      <div class="card-table-felt">
+        <div class="sol-top-row">
         <div class="sol-stock-group">
           <button id="solStock" class="sol-slot sol-back"></button>
           <div id="solWaste" class="sol-slot"></div>
@@ -41,6 +43,7 @@ export function mountSolitaire(container) {
       </div>
 
       <div id="solTableau" class="sol-tableau"></div>
+      </div>
 
       <div class="btn-row" style="margin-top:12px;">
         <button id="solUndo" class="big-btn secondary">↩️ Undo</button>
@@ -192,7 +195,7 @@ export function mountSolitaire(container) {
   function cardEl(card, isSel) {
     const el = document.createElement('div');
     el.className = `sol-card ${card.color}${isSel ? ' sel' : ''}`;
-    el.innerHTML = `<span class="sol-rank">${RANKS[card.rank]}${card.sym}</span><span class="sol-big-sym">${card.sym}</span>`;
+    el.innerHTML = realCardHTML(RANKS[card.rank], card.sym);
     return el;
   }
 
