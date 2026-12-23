@@ -1633,8 +1633,9 @@ html, body {
 
 /* ================= V2.6 STRICT VIEWPORT LOCK & CONSTRAINED PICTURE GALLERY ================= */
 html, body {
-  max-width: 100vw !important;
-  overflow-x: hidden !important;
+  max-width: 100%;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
 }
 img {
   max-width: 100%;
@@ -1642,7 +1643,7 @@ img {
 }
 .app-main, .game-panel {
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 .thumb-strip {
   display: grid;
