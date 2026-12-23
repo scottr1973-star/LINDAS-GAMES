@@ -1,7 +1,7 @@
 import { sound } from './sound.js';
 import { requestPersistentStorage, saveGameState, loadGameState, listSavedGameIds } from './storage.js';
-import { mountJigsaw2D } from './jigsaw2d.js?v=2.7';
-import { mountCube3D } from './cube3d.js?v=2.7';
+import { mountJigsaw2D } from './jigsaw2d.js?v=2.9';
+import { mountCube3D } from './cube3d.js?v=2.9';
 import { mountMahjong } from './mahjong.js';
 import { mountJacks3D } from './jacks3d.js';
 import { mountMemory } from './memory.js';

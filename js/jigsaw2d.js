@@ -391,7 +391,14 @@ export function mountJigsaw2D(container, { openPeek }) {
     im.src = p.src;
   }
 
+  function syncCanvasTouchAction() {
+    const mode = zoom > 1.02 ? 'none' : 'pan-y';
+    if (stageEl) stageEl.style.touchAction = mode;
+    if (canvas) canvas.style.touchAction = mode;
+  }
+
   function clampPan() {
+    syncCanvasTouchAction();
     const maxPan = (zoom - 1) * BOARD_PX * 0.52;
     panX = Math.max(-maxPan, Math.min(maxPan, panX));
     panY = Math.max(-maxPan, Math.min(maxPan, panY));
