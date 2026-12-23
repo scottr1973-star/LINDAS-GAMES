@@ -136,13 +136,18 @@ export function mountJigsaw2D(container, { openPeek }) {
     <div class="game-panel">
       <div class="game-header">
         <h2 class="game-title">Jigsaw Puzzles</h2>
-        <button id="jgPeek" class="big-btn gold" style="flex:0 0 auto;min-height:44px;padding:6px 14px;">🖼️ Peek</button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+          <button id="jgToggleOpts" class="big-btn secondary" style="flex:0 0 auto;min-height:42px;padding:6px 12px;">🎨 Picture &amp; Size</button>
+          <button id="jgPeek" class="big-btn gold" style="flex:0 0 auto;min-height:42px;padding:6px 14px;">🖼️ Peek</button>
+        </div>
       </div>
-      <p class="game-tip">Tap a piece in the tray below, then tap its spot on the board. Use <strong>🔍+</strong> to zoom right in for 100–500 piece puzzles!</p>
 
-      <div id="jgPaintings" class="thumb-strip"></div>
-      <div id="jgSizes" class="chip-row"></div>
-      <div id="jgShapes" class="chip-row"></div>
+      <div id="jgOptionsDrawer" class="puzzle-options-drawer">
+        <p class="game-tip" style="margin-bottom:6px;">Tap a piece in the tray, then tap its spot on the board. Tap <strong>🎨 Picture &amp; Size</strong> to hide this bar for a bigger view.</p>
+        <div id="jgPaintings" class="thumb-strip"></div>
+        <div id="jgSizes" class="chip-row"></div>
+        <div id="jgShapes" class="chip-row"></div>
+      </div>
 
       <div id="jgStatus" class="status-bar"></div>
       <div id="jgWin" class="win-banner hidden">
@@ -192,6 +197,25 @@ export function mountJigsaw2D(container, { openPeek }) {
   const pageInfo = container.querySelector('#jgPageInfo');
   const ghostBtn = container.querySelector('#jgGhost');
   const edgesBtn = container.querySelector('#jgEdges');
+  const optsDrawer = container.querySelector('#jgOptionsDrawer');
+  const toggleOptsBtn = container.querySelector('#jgToggleOpts');
+
+  function fitStageToViewport() {
+    if (!stageEl) return;
+    const vw = window.innerWidth || 400;
+    const vh = window.innerHeight || 700;
+    const topSpace = optsDrawer && !optsDrawer.classList.contains('collapsed') ? 270 : 190;
+    const side = Math.max(220, Math.min(vw - 36, vh - topSpace, 460));
+    stageEl.style.width = `${side}px`;
+    stageEl.style.height = `${side}px`;
+  }
+  toggleOptsBtn.addEventListener('click', () => {
+    sound.tap();
+    optsDrawer.classList.toggle('collapsed');
+    fitStageToViewport();
+  });
+  window.addEventListener('resize', fitStageToViewport);
+  fitStageToViewport();
 
   function saveKey() {
     const p = PAINTINGS[paintingIdx];

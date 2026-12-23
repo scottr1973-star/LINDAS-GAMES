@@ -91,7 +91,8 @@ export function mountCube3D(container, { openPeek }) {
   // Three.js scene setup
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(40, wrap.clientWidth / wrap.clientHeight, 0.1, 50);
-  camera.position.set(0, 0, 5.4);
+  const fitCamZ = (asp) => Math.max(5.5, 5.5 / Math.min(1, asp || 1));
+  camera.position.set(0, 0, fitCamZ(camera.aspect));
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -362,6 +363,7 @@ export function mountCube3D(container, { openPeek }) {
   function onResize() {
     if (destroyed || !wrap.clientWidth) return;
     camera.aspect = wrap.clientWidth / wrap.clientHeight;
+    camera.position.z = fitCamZ(camera.aspect);
     camera.updateProjectionMatrix();
     renderer.setSize(wrap.clientWidth, wrap.clientHeight);
   }

@@ -1575,3 +1575,58 @@ html, body {
   letter-spacing: 0.03em;
   vertical-align: middle;
 }
+
+
+/* ================= V2.5 STRICT VIEWPORT-CONSTRAINED PUZZLE FIT ================= */
+.jigsaw-stage {
+  width: min(calc(100vw - 32px), calc(100dvh - 220px), 440px) !important;
+  height: min(calc(100vw - 32px), calc(100dvh - 220px), 440px) !important;
+  max-width: 100% !important;
+  max-height: calc(100dvh - 180px) !important;
+  aspect-ratio: 1 / 1;
+  margin: 0 auto 8px auto;
+}
+.jigsaw-stage canvas {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain;
+}
+.canvas-3d-wrap {
+  width: min(calc(100vw - 32px), 460px) !important;
+  height: min(calc(100vw - 32px), calc(100dvh - 250px), 380px) !important;
+  margin: 0 auto 10px auto;
+}
+.modal-backdrop {
+  padding: 12px !important;
+}
+.modal-card {
+  width: auto !important;
+  max-width: min(94vw, 520px) !important;
+  max-height: 92dvh !important;
+  padding: 14px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+}
+.modal-card img {
+  width: auto !important;
+  height: auto !important;
+  max-width: min(calc(94vw - 28px), 492px) !important;
+  max-height: calc(92dvh - 104px) !important;
+  object-fit: contain !important;
+  display: block !important;
+  margin: 0 auto 10px auto !important;
+  border-radius: 12px;
+}
+.puzzle-options-drawer {
+  margin-bottom: 8px;
+  padding: 8px;
+  border-radius: 14px;
+  background: rgba(255, 252, 245, 0.72);
+  border: 1.5px solid var(--border);
+}
+.puzzle-options-drawer.collapsed {
+  display: none !important;
+}

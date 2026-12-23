@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sunlit-parlor-v2-4';
+const CACHE_NAME = 'sunlit-parlor-v2-5';
 const ASSETS = [
   './',
   './index.html',
@@ -55,14 +55,14 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   e.respondWith(
-    caches.match(e.request, { ignoreSearch: true }).then((cached) =>
-      cached || fetch(e.request).then((resp) => {
+    fetch(e.request)
+      .then((resp) => {
         if (resp && resp.status === 200 && resp.type === 'basic') {
           const clone = resp.clone();
           caches.open(CACHE_NAME).then((c) => c.put(e.request, clone));
         }
         return resp;
-      }).catch(() => cached)
-    )
+      })
+      .catch(() => caches.match(e.request, { ignoreSearch: true }))
   );
 });
