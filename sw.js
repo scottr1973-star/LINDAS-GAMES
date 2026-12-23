@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sunlit-parlor-v2-5';
+const CACHE_NAME = 'sunlit-parlor-v2-7';
 const ASSETS = [
   './',
   './index.html',

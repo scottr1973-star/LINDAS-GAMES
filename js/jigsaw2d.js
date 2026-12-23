@@ -137,18 +137,19 @@ export function mountJigsaw2D(container, { openPeek }) {
       <div class="game-header">
         <h2 class="game-title">Jigsaw Puzzles</h2>
         <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
-          <button id="jgToggleOpts" class="big-btn secondary" style="flex:0 0 auto;min-height:42px;padding:6px 12px;">🎨 Picture &amp; Size</button>
-          <button id="jgPeek" class="big-btn gold" style="flex:0 0 auto;min-height:42px;padding:6px 14px;">🖼️ Peek</button>
+          <button id="jgToggleOpts" class="big-btn secondary" style="flex:0 0 auto;min-height:42px;padding:6px 12px;">🖼️ Choose Picture</button>
+          <button id="jgPeek" class="big-btn gold" style="flex:0 0 auto;min-height:42px;padding:6px 14px;">👁️ Peek</button>
         </div>
       </div>
 
-      <div id="jgOptionsDrawer" class="puzzle-options-drawer">
-        <p class="game-tip" style="margin-bottom:6px;">Tap a piece in the tray, then tap its spot on the board. Tap <strong>🎨 Picture &amp; Size</strong> to hide this bar for a bigger view.</p>
-        <div id="jgPaintings" class="thumb-strip"></div>
+      <div id="jgOptionsDrawer" class="puzzle-options-drawer collapsed">
+        <p class="game-tip" style="margin-bottom:8px;"><strong>Choose piece count &amp; cut style, then tap any picture to start playing right away:</strong></p>
         <div id="jgSizes" class="chip-row"></div>
         <div id="jgShapes" class="chip-row"></div>
+        <div id="jgPaintings" class="thumb-strip"></div>
       </div>
 
+      <div id="jgPlayArea">
       <div id="jgStatus" class="status-bar"></div>
       <div id="jgWin" class="win-banner hidden">
         <h3>🎉 Masterpiece Complete!</h3>
@@ -181,6 +182,7 @@ export function mountJigsaw2D(container, { openPeek }) {
         <button id="jgGhost" class="big-btn secondary">Guide: ON</button>
         <button id="jgReset" class="big-btn secondary">New Shuffle</button>
       </div>
+      </div>
     </div>
   `;
 
@@ -198,21 +200,33 @@ export function mountJigsaw2D(container, { openPeek }) {
   const ghostBtn = container.querySelector('#jgGhost');
   const edgesBtn = container.querySelector('#jgEdges');
   const optsDrawer = container.querySelector('#jgOptionsDrawer');
+  const playArea = container.querySelector('#jgPlayArea');
   const toggleOptsBtn = container.querySelector('#jgToggleOpts');
+  let pickerOpen = false;
 
   function fitStageToViewport() {
     if (!stageEl) return;
     const vw = window.innerWidth || 400;
     const vh = window.innerHeight || 700;
-    const topSpace = optsDrawer && !optsDrawer.classList.contains('collapsed') ? 270 : 190;
-    const side = Math.max(220, Math.min(vw - 36, vh - topSpace, 460));
+    const side = Math.max(210, Math.min(vw - 44, vh - 230, 440));
     stageEl.style.width = `${side}px`;
     stageEl.style.height = `${side}px`;
   }
+
+  function setPickerOpen(open) {
+    pickerOpen = !!open;
+    optsDrawer.classList.toggle('collapsed', !pickerOpen);
+    if (playArea) playArea.classList.toggle('hidden', pickerOpen);
+    toggleOptsBtn.textContent = pickerOpen ? '▶ Back to Puzzle' : '🖼️ Choose Picture';
+    if (!pickerOpen) {
+      fitStageToViewport();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
   toggleOptsBtn.addEventListener('click', () => {
     sound.tap();
-    optsDrawer.classList.toggle('collapsed');
-    fitStageToViewport();
+    setPickerOpen(!pickerOpen);
   });
   window.addEventListener('resize', fitStageToViewport);
   fitStageToViewport();
@@ -263,12 +277,13 @@ export function mountJigsaw2D(container, { openPeek }) {
     PAINTINGS.forEach((p, idx) => {
       const btn = document.createElement('button');
       btn.className = 'thumb-btn' + (idx === paintingIdx ? ' active' : '');
-      btn.innerHTML = `<img src="${p.src}" alt="${p.title}" loading="lazy"><span>${p.name}</span>`;
+      btn.innerHTML = `<img src="${p.src}" alt="${p.title}" loading="lazy" style="width:100%;aspect-ratio:1/1;object-fit:contain;display:block;border-radius:10px;background:#f4ece0;"><span>${p.name}</span>`;
       btn.addEventListener('click', () => {
         sound.tap();
         paintingIdx = idx;
         renderPickers();
         loadImageAndBuild();
+        setPickerOpen(false);
       });
       paintingsEl.appendChild(btn);
     });
@@ -727,5 +742,5 @@ export function mountJigsaw2D(container, { openPeek }) {
     loadImageAndBuild();
   })();
 
-  return () => { alive = false; };
+  return () => { alive = false; window.removeEventListener("resize", fitStageToViewport); };
 }

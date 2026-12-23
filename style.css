@@ -1630,3 +1630,139 @@ html, body {
 .puzzle-options-drawer.collapsed {
   display: none !important;
 }
+
+/* ================= V2.6 STRICT VIEWPORT LOCK & CONSTRAINED PICTURE GALLERY ================= */
+html, body {
+  max-width: 100vw !important;
+  overflow-x: hidden !important;
+}
+img {
+  max-width: 100%;
+  height: auto;
+}
+.app-main, .game-panel {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+.thumb-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 10px;
+  width: 100%;
+  margin: 8px 0 6px 0;
+}
+.thumb-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 14px;
+  border: 2.5px solid var(--border);
+  background: #fffdf8;
+  cursor: pointer;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+}
+.thumb-btn:active {
+  transform: scale(0.97);
+}
+.thumb-btn.active {
+  border-color: var(--forest);
+  background: #e6f4ee;
+  box-shadow: 0 0 0 3px rgba(35, 78, 65, 0.22);
+}
+.thumb-btn img {
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 10px;
+  display: block;
+}
+.thumb-btn span {
+  font-size: calc(13px * var(--scale));
+  font-weight: 700;
+  color: var(--ink);
+  text-align: center;
+  line-height: 1.2;
+}
+.modal-card {
+  max-width: min(94vw, 500px) !important;
+  max-height: 92dvh !important;
+  box-sizing: border-box !important;
+}
+.modal-card img {
+  max-width: min(calc(94vw - 32px), 468px) !important;
+  max-height: calc(92dvh - 110px) !important;
+  width: auto !important;
+  height: auto !important;
+  object-fit: contain !important;
+}
+
+/* ================= V2.7 BULLETPROOF SAFARI/IPHONE IMAGE FIT (ZERO CROPPING, ZERO OVERFLOW) ================= */
+.game-card-thumb {
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 1 / 1 !important;
+  max-height: 170px !important;
+  object-fit: contain !important;
+  background: #f4ece0 !important;
+  padding: 6px !important;
+  display: block !important;
+}
+.modal-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  padding: 16px !important;
+  overflow: hidden !important;
+}
+.modal-card {
+  width: min(92vw, 480px) !important;
+  max-width: 92vw !important;
+  max-height: 90dvh !important;
+  padding: 14px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+}
+.modal-card img,
+#peekImg {
+  display: block !important;
+  max-width: 100% !important;
+  max-height: calc(90dvh - 110px) !important;
+  object-fit: contain !important;
+  margin: 0 auto 12px auto !important;
+  border-radius: 12px !important;
+}
+.thumb-strip {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+}
+@media (min-width: 520px) {
+  .thumb-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+.thumb-btn {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+}
+.thumb-btn img {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 1 / 1 !important;
+  object-fit: contain !important;
+  background: #f4ece0 !important;
+}

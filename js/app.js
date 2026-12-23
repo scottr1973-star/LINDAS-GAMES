@@ -1,7 +1,7 @@
 import { sound } from './sound.js';
 import { requestPersistentStorage, saveGameState, loadGameState, listSavedGameIds } from './storage.js';
-import { mountJigsaw2D } from './jigsaw2d.js';
-import { mountCube3D } from './cube3d.js';
+import { mountJigsaw2D } from './jigsaw2d.js?v=2.7';
+import { mountCube3D } from './cube3d.js?v=2.7';
 import { mountMahjong } from './mahjong.js';
 import { mountJacks3D } from './jacks3d.js';
 import { mountMemory } from './memory.js';
@@ -27,7 +27,18 @@ const btnClosePeek = document.getElementById('btnClosePeek');
 
 let activeCleanup = null;
 
+function fitPeekImg() {
+  if (!peekImg) return;
+  const side = Math.max(200, Math.floor(Math.min(window.innerWidth - 56, window.innerHeight - 165, 440)));
+  peekImg.style.width = side + 'px';
+  peekImg.style.height = side + 'px';
+  peekImg.style.maxWidth = '100%';
+  peekImg.style.objectFit = 'contain';
+}
+window.addEventListener('resize', fitPeekImg);
+
 function openPeek(src) {
+  fitPeekImg();
   peekImg.src = src;
   peekModal.classList.remove('hidden');
 }
@@ -174,5 +185,14 @@ document.querySelectorAll('.game-card[data-game]').forEach((card) => {
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+if ('serviceWorker' in navigator) {
+  let reloadedForSw = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (reloadedForSw) return;
+    reloadedForSw = true;
+    window.location.reload();
   });
 }
